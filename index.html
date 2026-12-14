@@ -45,8 +45,12 @@ a{color:var(--sea)}
 .hero h1 span{display:block;font-size:.42em;font-weight:500;letter-spacing:.02em;color:#c5d8d1;margin-bottom:.25rem}
 .hero p{display:none}
 .hero .wrap>label{display:flex;align-items:center;gap:.6rem;font-size:.9rem;font-weight:600}
-#moi,#autre-nom{padding:.5rem 1rem;border:1px solid rgba(228,198,127,.55);border-radius:2rem;background:#ffffff14;color:#fff;max-width:14rem}
+#moi,#autre-nom{padding:.5rem 2.2rem .5rem 1.2rem;border:1.5px solid var(--or-clair,#f1d592);border-radius:2rem;background:rgba(255,255,255,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffd99a'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") right .8rem center/1.2rem no-repeat;color:#fff;font-weight:700;max-width:16rem;appearance:none;-webkit-appearance:none;cursor:pointer;transition:all .2s ease;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#moi:hover,#autre-nom:hover{background-color:rgba(255,255,255,.25);border-color:#fff}
+#moi:focus-visible,#autre-nom:focus-visible{outline:2px solid var(--or-clair,#f1d592);outline-offset:2px}
 #moi option{color:#17302c;background:#fff}
+@keyframes me-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake-prompt{animation:me-shake .5s ease-in-out;border-color:var(--airelle,#a8323a)!important;box-shadow:0 0 0 3px rgba(228,65,58,.5)!important}
 #signature{margin:0;font-size:.85rem;color:#ffd99a}
 #signature:empty{display:none}
 .scene{display:block;width:100%;height:7.5rem;margin-top:-.2rem}
@@ -284,13 +288,37 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 .courses>div.repas-complet{background:var(--ok-bg)!important;border-color:var(--ok)!important}
 .courses>div.repas-complet dt{background:var(--ok)!important;color:#fff!important}
 .courses>div.repas-complet dd>span,.courses>div.repas-complet dd ul li>span:first-child,.courses>div.repas-complet dd>small{text-decoration:line-through;color:var(--ok);opacity:.85}
-.reveillon-entete{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;background:var(--acc);padding:.3rem 5.8rem 1.1rem 1.1rem;min-height:4.6rem;border-bottom:4px solid var(--or);margin:0 0 .2rem}
-.reveillon-entete h3{background:none!important;border:0!important;margin:0!important;padding:0!important;min-height:0!important;color:#fff}
-.reveillon-btn-ajout{padding:.3rem .75rem;border:1px solid var(--or-clair);border-radius:2rem;background:rgba(255,255,255,.16);color:#fff;font-size:.78rem;font-weight:700;white-space:nowrap}
+.meal-entete,.reveillon-entete{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;background:var(--acc);padding:.3rem 5.8rem 1.1rem 1.1rem;min-height:4.6rem;border-bottom:4px solid var(--or);margin:0 0 .2rem}
+.meal-entete h3,.reveillon-entete h3{background:none!important;border:0!important;margin:0!important;padding:0!important;min-height:0!important;color:#fff;flex:1 1 auto}
+.btn-modifier-menu,.reveillon-btn-ajout{padding:.3rem .75rem;border:1px solid var(--or-clair);border-radius:2rem;background:rgba(255,255,255,.16);color:#fff;font-size:.78rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:all .2s ease}
+.btn-modifier-menu:hover,.reveillon-btn-ajout:hover{background:rgba(255,255,255,.3);transform:translateY(-1px)}
+.edition-active .btn-modifier-menu{background:var(--or);color:#2a1d02;border-color:var(--or-clair)}
+.menu-h2-wrap{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;margin-bottom:.3rem}
+.menu-h2-wrap h2{margin:0}
+.menu-status-msg{font-size:.85rem;color:var(--muted)}
 .reveillon-form-inline{display:flex;flex-wrap:wrap;gap:.35rem;flex-basis:100%;margin-top:.5rem}
 .reveillon-form-inline[hidden]{display:none}
 .reveillon-form-inline input,.reveillon-form-inline select{padding:.4rem .6rem;border:1px solid var(--line);border-radius:.6rem;background:var(--paper);color:var(--ink);font-size:.85rem;min-width:0;flex:1 1 8rem}
 .reveillon-form-inline button{padding:.4rem .8rem;border:0;border-radius:.6rem;background:var(--or);color:#2a1d02;font-size:.82rem;font-weight:700}
+.statut{min-height:2rem;padding:.2rem .8rem;border:1px solid transparent;border-radius:2rem;background:var(--ko-bg);color:var(--red);font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s ease}
+.statut[data-e="1"]{background:#fef3c7;color:#b45309}
+.statut[data-e="1"]::before{content:"⏳ "}
+.statut[data-e="2"]{background:var(--ok-bg);color:var(--ok)}
+.statut[data-e="2"]::before{content:"✓ "}
+.courses-barre-progression{margin:0 0 1rem;padding:.8rem 1rem;background:var(--paper);border:1.5px solid var(--or);border-radius:1rem;box-shadow:var(--ombre)}
+.courses-barre-progression .p-track{height:.65rem;background:var(--soft);border-radius:1rem;overflow:hidden;margin-bottom:.4rem}
+.courses-barre-progression .p-fill{height:100%;background:linear-gradient(90deg,var(--sapin),var(--ok));width:0%;transition:width .4s ease}
+.courses-barre-progression .p-text{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.85rem;font-weight:700;color:var(--muted)}
+.courses-search-wrap{position:relative;margin:0 0 1rem}
+.courses-search-wrap input{width:100%;padding:.65rem 1rem .65rem 2.4rem;border:1.5px solid var(--or);border-radius:2rem;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6418' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") left .8rem center/1.1rem no-repeat;font-size:.92rem}
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .hero::before,.scene,.nav,.onglets,.edition-tools,.menu-ajout,.menu-row-control,.toast-ajout,.todo-form,#comptes form,.course-action,.todo-action,.toast-action,.lien-courses,.propose,.par,.charge,.statut,#historique,footer,button,.courses-search-wrap{display:none!important}
+  .wrap{max-width:100%!important;padding:0!important}
+  .part{page-break-inside:avoid;padding:1rem 0!important}
+  .meal,.recipe,.todo-row,#courses section,#comptes .bloc{box-shadow:none!important;border:1px solid #ccc!important;page-break-inside:avoid}
+  input[type=checkbox]{appearance:checkbox!important;-webkit-appearance:checkbox!important}
+}
 </style></head><body>
 <title>Noël à Courseulles</title>
 <meta name="claude:search" content="Carnet de Noël en bord de mer : le menu des quatre jours, les toasts, la liste de courses à cocher et le partage des dépenses. On ajoute les participants et les achats, la page calcule qui doit combien à qui.">
@@ -935,6 +963,13 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
   <section class="part" id="courses">
     <h2>La liste de courses</h2>
     <p class="intro">Ajoutez, modifiez ou supprimez les articles pour les 16 convives. Les changements et les cases cochées sont partagés ; chaque contribution est signée par son auteur.</p>
+    <div class="courses-barre-progression">
+      <div class="p-track"><div id="courses-progress-bar" class="p-fill"></div></div>
+      <div class="p-text"><span id="courses-progress-count">0 / 0 article acheté (0%)</span><button type="button" class="course-action" onclick="window.print()" style="margin:0">🖨️ Imprimer les courses</button></div>
+    </div>
+    <div class="courses-search-wrap">
+      <input type="text" id="courses-search" placeholder="🔍 Rechercher un article (ex. beurre, citron, dinde...)" aria-label="Rechercher dans les courses">
+    </div>
     <div class="hyp">
       <strong>Ce que la liste suppose</strong>
       <ul>
@@ -1334,7 +1369,7 @@ $('fd').onsubmit=async e=>{
   var textesRecettes=[].slice.call(document.querySelectorAll('#recettes > h2, #recettes > .intro, #recettes .recipes > h3, #recettes .recipe h4, #recettes .recipe .meta, #recettes .recipe .cols li, #recettes .recipe .tip'));
   var textesCourses=[].slice.call(document.querySelectorAll('#shop section h3'));
   var textes=textesMenu.concat(textesRecettes,textesCourses);
-  var etats=['À faire','','Fait'];
+  var etats=['À faire','En préparation','Fait'];
   var plats=[].filter.call(document.querySelectorAll('#menu .courses dd, #menu .courses dd li'),function(e){return !e.querySelector('ul')});
   var statuts=plats.map(function(p){
     var b=document.createElement('button');b.type='button';b.className='statut';b.dataset.e=0;b.textContent=etats[0];b.disabled=true;p.appendChild(b);
@@ -1372,7 +1407,7 @@ $('fd').onsubmit=async e=>{
         db.doc('plats/p'+i).set({qui:choisis(s),par:par},{merge:true}).then(function(){noter((c.checked?'a ajouté ':'a retiré ')+c.value+' pour « '+intitule(plats[i])+' »')},function(){c.checked=!c.checked;resume(s);document.getElementById('signature').textContent='Impossible d’enregistrer. Vérifiez votre connexion et réessayez.'});
       }});
       b.onclick=function(){
-        var avant=Number(b.dataset.e),ancien=b.par,n=avant===2?0:2;
+        var avant=Number(b.dataset.e),ancien=b.par,n=(avant+1)%3;
         var par=window.auteur?window.auteur():'';if(!par)return;
         montrer(b,n,par);
         db.doc('plats/p'+i).set({etat:n,par:b.par},{merge:true}).then(function(){noter('a marqué « '+intitule(plats[i])+' » : '+etats[n])},function(){montrer(b,avant,ancien);document.getElementById('signature').textContent='Impossible d’enregistrer. Vérifiez votre connexion et réessayez.'});
@@ -1400,9 +1435,62 @@ $('fd').onsubmit=async e=>{
         items.forEach(function(e){if(actif)e.setAttribute('contenteditable','true');else e.removeAttribute('contenteditable')});
       };
     }
-    var etat=document.createElement('span');etat.setAttribute('role','status');
-    outil(document.getElementById('menu'),document.querySelector('#menu .onglets'),textesMenu,'Modifier le menu');
-    document.querySelector('#menu .edition-tools').appendChild(etat);
+    var menuSection=document.getElementById('menu');
+    var etat=document.createElement('span');etat.setAttribute('role','status');etat.className='menu-status-msg';
+    var boutonsMenu=[];
+
+    function toggleMenuEdition(){
+      var actif=!menuSection.classList.contains('edition-active');
+      menuSection.classList.toggle('edition-active',actif);
+      boutonsMenu.forEach(function(btn){
+        btn.textContent=actif?'Terminer les modifications':'Modifier le menu';
+      });
+      textesMenu.forEach(function(e){
+        if(actif)e.setAttribute('contenteditable','true');
+        else e.removeAttribute('contenteditable');
+      });
+    }
+
+    function creerBoutonMenu(){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='btn-modifier-menu';
+      btn.textContent=menuSection.classList.contains('edition-active')?'Terminer les modifications':'Modifier le menu';
+      btn.onclick=toggleMenuEdition;
+      boutonsMenu.push(btn);
+      return btn;
+    }
+
+    var h2Menu=menuSection.querySelector('h2');
+    if(h2Menu){
+      var h2Wrap=document.createElement('div');
+      h2Wrap.className='menu-h2-wrap';
+      h2Menu.parentNode.insertBefore(h2Wrap,h2Menu);
+      h2Wrap.appendChild(h2Menu);
+      h2Wrap.appendChild(creerBoutonMenu());
+      h2Wrap.appendChild(etat);
+    }
+
+    function attacherBoutonsRepas(){
+      var titresH3=[].slice.call(menuSection.querySelectorAll('.meal h3'));
+      titresH3.forEach(function(h3){
+        if(h3.dataset.hasModifBtn)return;
+        h3.dataset.hasModifBtn='true';
+        var parent=h3.parentNode;
+        var entete=parent;
+        if(!parent.classList.contains('reveillon-entete')&&!parent.classList.contains('meal-entete')){
+          entete=document.createElement('div');
+          entete.className='meal-entete';
+          parent.insertBefore(entete,h3);
+          entete.appendChild(h3);
+        }
+        entete.appendChild(creerBoutonMenu());
+      });
+    }
+
+    attacherBoutonsRepas();
+    setTimeout(attacherBoutonsRepas,200);
+
     outil(document.getElementById('recettes'),document.querySelector('#recettes .recipes'),textesRecettes,'Modifier les recettes');
     outil(document.getElementById('courses'),document.querySelector('#courses .shop'),textesCourses,'Modifier les courses');
     textes.forEach(function(e,i){
@@ -1445,7 +1533,14 @@ $('fd').onsubmit=async e=>{
   window.auteur=function(){
     var nom=nomActuel();
     document.getElementById('signature').textContent=nom?'':'Choisissez votre prénom avant de modifier le menu ou les courses.';
-    if(!nom)(choix.value==='autre'?autre:choix).focus();
+    if(!nom){
+      var el=choix.value==='autre'?autre:choix;
+      el.classList.remove('shake-prompt');
+      void el.offsetWidth;
+      el.classList.add('shake-prompt');
+      try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
+      el.focus();
+    }
     return nom;
   };
   window.noter=function(quoi){
@@ -1466,6 +1561,38 @@ $('fd').onsubmit=async e=>{
 </script>
 <script>
 (function(){
+  var searchInput=document.getElementById('courses-search');
+  var progressBar=document.getElementById('courses-progress-bar');
+  var progressCount=document.getElementById('courses-progress-count');
+
+  function updateCoursesUI(){
+    var allBoxes=[].slice.call(document.querySelectorAll('#courses input[type=checkbox]')).filter(function(b){
+      var entry=b.closest('.course-entry, li');
+      return entry && !entry.hidden && !entry.dataset.searchHidden;
+    });
+    var totalAll=[].slice.call(document.querySelectorAll('#courses input[type=checkbox]')).filter(function(b){
+      var entry=b.closest('.course-entry, li');
+      return entry && !entry.dataset.deleted;
+    });
+    var total=totalAll.length;
+    var checked=totalAll.filter(function(b){return b.checked}).length;
+    var pct=total>0?Math.round((checked/total)*100):0;
+    if(progressBar)progressBar.style.width=pct+'%';
+    if(progressCount)progressCount.textContent=checked+' / '+total+' article'+(total>1?'s':'')+' acheté'+(checked>1?'s':'')+' ('+pct+'%)';
+
+    var query=searchInput?searchInput.value.trim().toLowerCase():'';
+    document.querySelectorAll('#courses .course-entry, #plus li').forEach(function(item){
+      var text=item.textContent.toLowerCase();
+      var match=!query||text.indexOf(query)>=0;
+      item.hidden=!match;
+      item.dataset.searchHidden=!match;
+    });
+  }
+
+  if(searchInput)searchInput.addEventListener('input',updateCoursesUI);
+  addEventListener('menu-rendu',updateCoursesUI);
+  document.addEventListener('change',function(e){if(e.target&&e.target.matches('#courses input[type=checkbox]'))updateCoursesUI()});
+
   var cles=[['saucisses lentilles','salade d’endives','dessert du 23'],['quiche'],['dîner du 24','apéritif du 24','kir normand'],['réveillon'],['déjeuner de Noël','apéritif du 25','escargots','houmous','fruits de mer'],[],['spaghettis','carbonara','bolognaise'],[]];
   var articles=[].map.call(document.querySelectorAll('#courses input[type=checkbox]'),function(c){var s=c.parentNode.querySelector('small');return {id:c.id,plat:s?s.textContent:''}});
   var liens=[];
@@ -1480,6 +1607,8 @@ $('fd').onsubmit=async e=>{
       l.a.className='lien-courses'+(n===t?' v':n*2>=t?' o':'');
       l.a.textContent=(n===t?'✓ Courses faites':n*2>=t?'Courses presque prêtes':'Courses à faire')+' ('+n+'/'+t+')';
     });
+    updateCoursesUI();
+  }
   }
   colorer({});
   var bloc=document.createElement('div');bloc.id='plus';
