@@ -2950,4 +2950,14 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
   peindre();
 })();
 </script>
+<style>
+/* menu plus net : les outils de modification n'apparaissent que lorsqu'on clique sur « Modifier le menu » */
+#menu:not(.edition-active) .meal-entete .btn-ajouter-plat,
+#menu:not(.edition-active) .reveillon-entete .reveillon-btn-ajout,
+#menu:not(.edition-active) .meal-form-inline,
+#menu:not(.edition-active) .reveillon-form-inline{display:none!important}
+#menu:not(.edition-active) .menu-draggable dt::after{content:none}
+.menu-h2-wrap .btn-modifier-menu{display:none!important}
+#menu:not(.edition-active) .meal-entete,#menu:not(.edition-active) .reveillon-entete{align-items:center}
+</style>
 </body></html>
