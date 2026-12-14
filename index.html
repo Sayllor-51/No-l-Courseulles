@@ -1347,7 +1347,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Plateau de fromages (Saint-Nectaire, Cantal, Reblochon), 1 kg", "déjeuner du 24"],
       ["Plateau de fromages fins (Brillat-Savarin, Comté affiné, Roquefort), 1,2 kg", "dîner du 24"],
       ["Plateau de fromages de fête (Époisses, Comté affiné, Valençay, Beaufort), 1,2 kg", "déjeuner de Noël"],
-      ["Fromage de chèvre pour 32 chèvres chauds", "dîner du 24"],
+      ["32 chèvres chauds", "dîner du 24"],
       ["Camemberts, 4", "apéritif du 25"],
       ["Crème fraîche, 2,5 l", "5 quiches pour 16"],
       ["Œufs, 40", "5 quiches, gougères, dorure"],
@@ -2066,17 +2066,31 @@ $('fd').onsubmit=async e=>{
   plats.forEach(function(p,i){
     var initiaux=(carte[i]||'').split(',').map(function(id){return 'c-'+id}).filter(function(id){return document.getElementById(id)});
     var txt = p.textContent.toLowerCase();
-    if(txt.indexOf('fromage')>=0 || txt.indexOf('plateau')>=0 || txt.indexOf('comté')>=0 || txt.indexOf('camembert')>=0 || txt.indexOf('saint-nectaire')>=0 || txt.indexOf('brillat')>=0 || txt.indexOf('époisses')>=0){
+
+    if(txt.indexOf('quiche')>=0){
       for(var r=0; r<rayons.length; r++){
         for(var c=0; c<rayons[r][1].length; c++){
-          var nomItem = rayons[r][1][c][0].toLowerCase();
-          if(nomItem.indexOf('fromage')>=0 || nomItem.indexOf('comté')>=0 || nomItem.indexOf('camembert')>=0 || nomItem.indexOf('saint-nectaire')>=0 || nomItem.indexOf('brillat')>=0 || nomItem.indexOf('époisses')>=0 || nomItem.indexOf('bûches de chèvre')>=0){
+          var detail = (rayons[r][1][c][1]||'').toLowerCase();
+          if(detail.indexOf('quiche')>=0){
             var id = 'c-'+r+'-'+c;
             if(document.getElementById(id) && initiaux.indexOf(id)<0) initiaux.push(id);
           }
         }
       }
     }
+
+    if(txt.indexOf('fromage')>=0 || txt.indexOf('plateau')>=0 || txt.indexOf('comté')>=0 || txt.indexOf('camembert')>=0 || txt.indexOf('saint-nectaire')>=0 || txt.indexOf('brillat')>=0 || txt.indexOf('époisses')>=0){
+      for(var r=0; r<rayons.length; r++){
+        for(var c=0; c<rayons[r][1].length; c++){
+          var nomItem = rayons[r][1][c][0].toLowerCase();
+          if(nomItem.indexOf('fromage')>=0 || nomItem.indexOf('comté')>=0 || nomItem.indexOf('camembert')>=0 || nomItem.indexOf('saint-nectaire')>=0 || nomItem.indexOf('brillat')>=0 || nomItem.indexOf('époisses')>=0 || nomItem.indexOf('chèvres chauds')>=0){
+            var id = 'c-'+r+'-'+c;
+            if(document.getElementById(id) && initiaux.indexOf(id)<0) initiaux.push(id);
+          }
+        }
+      }
+    }
+
     if(txt.indexOf('salade')>=0 || txt.indexOf('endives')>=0 || txt.indexOf('mâche')>=0){
       for(var r=0; r<rayons.length; r++){
         for(var c=0; c<rayons[r][1].length; c++){
@@ -2088,6 +2102,7 @@ $('fd').onsubmit=async e=>{
         }
       }
     }
+
     creer('p'+i, p, initiaux);
   });
   function ajouts(){
