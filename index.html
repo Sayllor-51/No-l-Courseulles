@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset=utf8><meta name="robots" content="noindex">
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -962,6 +962,10 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
   <section class="part" id="todolist">
     <h2>To do list</h2>
     <p class="intro">Les tâches sont partagées et modifiables par toute la famille. Rouge : à faire. Vert : fait.</p>
+    <div class="onglets" id="todo-tabs" style="margin-bottom:1rem">
+      <button type="button" aria-pressed="true" data-tab="afaire">À faire</button>
+      <button type="button" aria-pressed="false" data-tab="fait">Déjà fait</button>
+    </div>
     <form id="todo-form" class="todo-form">
       <label for="todo-nouvelle">Ajouter une tâche</label>
       <input id="todo-nouvelle" type="text" maxlength="120" placeholder="Ex. Préparer la table" required>
@@ -1207,7 +1211,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
         var x=d.data();m[d.id]=x.coche;
         var box=document.getElementById(d.id);if(!box)return;
         var label=box.parentNode,span=label.querySelector("span");
-        label.parentNode.hidden=!!x.supprime;label.parentNode.dataset.deleted=x.supprime?"1":"";
+        label.parentNode.hidden=!!x.supprime;
         if(typeof x.nom==="string"&&span.firstChild)span.firstChild.textContent=x.nom;
         var detail=span.querySelector("small:not(.propose)");
         if(x.detail){if(!detail){detail=document.createElement("small");span.appendChild(detail)}detail.textContent=x.detail}
@@ -1408,7 +1412,7 @@ $('fd').onsubmit=async e=>{
   function choisis(s){return [].map.call(s.querySelectorAll('input:checked'),function(c){return c.value})}
   function resume(s){var q=choisis(s);s.firstChild.textContent=q.length?q.join(', '):'Qui s’en occupe ?'}
   function montrer(b,n,par){b.dataset.e=n;b.textContent=etats[n];b.par=par||'';b.valide.textContent=''}
-  function intitule(p){var c=p.cloneNode(true);c.querySelectorAll('.statut,.charge,.par,.ing,.propose,.menu-row-control,.menu-row-edit').forEach(function(x){x.remove()});return c.textContent.trim()}
+  function intitule(p){var c=p.cloneNode(true);c.querySelectorAll('.statut,.charge,.par,.ing').forEach(function(x){x.remove()});return c.textContent.trim()}
   window.claude.use('db').then(function(db){
     if(!db)return;
     statuts.forEach(function(b,i){
@@ -1615,15 +1619,14 @@ $('fd').onsubmit=async e=>{
   autre.oninput=memoriser;
   window.auteur=function(){
     var nom=nomActuel();
-    document.getElementById('signature').textContent=nom?'':'Choisissez votre prénom avant de modifier la page.';
+    document.getElementById('signature').textContent=nom?'':'Choisissez votre prénom avant de modifier le menu ou les courses.';
     if(!nom){
       var el=choix.value==='autre'?autre:choix;
       el.classList.remove('shake-prompt');
       void el.offsetWidth;
       el.classList.add('shake-prompt');
       try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
-      el.focus({preventScroll:true});
-      window.showToastNotification('👆 Choisissez d’abord votre prénom, puis recommencez');
+      el.focus();
     }
     return nom;
   };
@@ -1677,7 +1680,7 @@ $('fd').onsubmit=async e=>{
     document.querySelectorAll('#courses .course-entry, #plus li').forEach(function(item){
       var text=item.textContent.toLowerCase();
       var match=!query||text.indexOf(query)>=0;
-      item.hidden=!!item.dataset.deleted||!match;
+      item.hidden=!match;
       item.dataset.searchHidden=!match;
     });
   }
@@ -1692,7 +1695,7 @@ $('fd').onsubmit=async e=>{
   document.querySelectorAll('#menu .meal').forEach(function(m,i){
     var ids=articles.filter(function(a){return (cles[i]||[]).some(function(k){return a.plat.indexOf(k)>=0})}).map(function(a){return a.id});
     if(!ids.length)return;
-    var a=document.createElement('a');a.href='#courses';a.className='lien-courses';m.appendChild(a);liens.push({a:a,ids:ids});
+    var a=document.createElement('a');a.href='#courses';a.className='lien-courses';m.querySelector('h3').after(a);liens.push({a:a,ids:ids});
   });
   function colorer(coches){
     liens.forEach(function(l){
@@ -1701,6 +1704,7 @@ $('fd').onsubmit=async e=>{
       l.a.textContent=(n===t?'✓ Courses faites':n*2>=t?'Courses presque prêtes':'Courses à faire')+' ('+n+'/'+t+')';
     });
     updateCoursesUI();
+  }
   }
   colorer({});
   var bloc=document.createElement('div');bloc.id='plus';
@@ -1717,7 +1721,7 @@ $('fd').onsubmit=async e=>{
       var coches={};ul.textContent='';
       s.docs.forEach(function(d){
         var x=d.data();coches[d.id]=x.coche;
-        if(!x.nom||x.supprime||d.id.indexOf('c-')===0)return;
+        if(!x.nom||x.supprime)return;
         var li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),b=document.createElement('button');
         c.type='checkbox';c.checked=!!x.coche;c.onchange=function(){var par=window.auteur?window.auteur():'';if(!par){c.checked=!c.checked;return}db.doc('courses/'+d.id).set({coche:c.checked,par:par},{merge:true}).then(function(){noter((c.checked?'a coché : ':'a décoché : ')+x.nom)},function(){c.checked=!c.checked;document.getElementById('signature').textContent='Impossible d’enregistrer. Réessayez.'})};
         l.append(c,' '+x.nom);var attribution=document.createElement('small');attribution.className='propose';attribution.textContent=x.par?'proposé par '+x.par:'';li.append(l,attribution);
@@ -2101,8 +2105,17 @@ $('fd').onsubmit=async e=>{
       },function(){erreur('Impossible d’ajouter cette idée. Vérifiez votre connexion et réessayez.')});
     };
 
+    var todoFiltre='afaire';
+    var todoTabs=document.querySelectorAll('#todo-tabs button');
+    todoTabs.forEach(function(btn){
+      btn.onclick=function(){
+        todoTabs.forEach(function(b){b.setAttribute('aria-pressed',b===btn)});
+        todoFiltre=btn.dataset.tab;
+        window.dispatchEvent(new Event('todo-filtre-change'));
+      };
+    });
     var todoForm=document.getElementById('todo-form'),todoInput=document.getElementById('todo-nouvelle'),todoList=document.getElementById('todo-liste'),todoStatus=document.getElementById('todo-etat'),todoRows=new Map();
-    function todoErreur(texte,e){if(e&&e.code==='permission-denied')texte='La base de données refuse l’accès : les règles Firestore sont à mettre à jour.';else if(e&&e.code==='resource-exhausted')texte='Le quota gratuit de la base est atteint. Réessayez demain.';message(todoStatus,texte);var signature=document.getElementById('signature');if(signature)signature.textContent=texte}
+    function todoErreur(texte){message(todoStatus,texte);var signature=document.getElementById('signature');if(signature)signature.textContent=texte}
     function creerTache(id,data){
       var li=document.createElement('li');li.className='todo-row';
       var choixEtat=document.createElement('div');choixEtat.className='todo-choix';choixEtat.setAttribute('role','group');choixEtat.setAttribute('aria-label','État de la tâche');
@@ -2132,7 +2145,7 @@ $('fd').onsubmit=async e=>{
           var par=window.auteur?window.auteur():'';if(!par){afficherResponsables(ancien);return}
           db.doc('menu/'+id).set({responsables:selection,par:par},{merge:true}).then(function(){
             afficherResponsables(selection);window.noter&&window.noter('a attribué la tâche « '+texte.textContent+' » à '+(selection.join(', ')||'personne'));
-          },function(e){afficherResponsables(ancien);todoErreur('Impossible d’enregistrer les responsables. Réessayez.',e)});
+          },function(){afficherResponsables(ancien);todoErreur('Impossible d’enregistrer les responsables. Réessayez.')});
         };
       });
 var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent='✓ OK';okBtn.style.marginTop='.5rem';okBtn.style.padding='.4rem .9rem';okBtn.style.border='0';okBtn.style.borderRadius='2rem';okBtn.style.background='var(--sea, #1f6a5c)';okBtn.style.color='#fff';okBtn.style.fontWeight='700';okBtn.style.gridColumn='1 / -1';okBtn.style.justifySelf='end';okBtn.onclick=function(){attributionTache.open=false};choix.appendChild(okBtn);
@@ -2140,8 +2153,8 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
       afficherResponsables(responsables);
       var modifier=bouton('Modifier','todo-action',function(){form.hidden=!form.hidden;if(!form.hidden){input.value=texte.textContent;input.focus()}});
       var supprimer=bouton('Supprimer','todo-action todo-delete',function(){
-        if(supprimer.dataset.confirm!=='oui'){supprimer.dataset.confirm='oui';supprimer.textContent='Confirmer ?';setTimeout(function(){delete supprimer.dataset.confirm;supprimer.textContent='Supprimer'},4000);return}
-        var par=window.auteur?window.auteur():'';if(!par)return;db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé la tâche : '+texte.textContent)},function(e){todoErreur('Impossible de supprimer cette tâche. Réessayez.',e)});
+        if(supprimer.dataset.confirm!=='oui'){supprimer.dataset.confirm='oui';supprimer.textContent='Confirmer ?';return}
+        var par=window.auteur?window.auteur():'';if(!par)return;db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé la tâche : '+texte.textContent)},function(){todoErreur('Impossible de supprimer cette tâche. Réessayez.')});
       });
       var actions=document.createElement('div');actions.className='todo-actions';actions.append(modifier,supprimer);
       var form=document.createElement('form');form.className='todo-edit';form.hidden=true;
@@ -2150,12 +2163,12 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
       form.onsubmit=function(e){
         e.preventDefault();var nouvelle=input.value.trim(),par=window.auteur?window.auteur():'';if(!nouvelle||!par)return;
         if(nouvelle===texte.textContent){form.hidden=true;return}
-        db.doc('menu/'+id).set({texte:nouvelle,par:par},{merge:true}).then(function(){texte.textContent=nouvelle;form.hidden=true;window.noter&&window.noter('a modifié la tâche : '+nouvelle)},function(e){todoErreur('Impossible de modifier cette tâche. Réessayez.',e)});
+        db.doc('menu/'+id).set({texte:nouvelle,par:par},{merge:true}).then(function(){texte.textContent=nouvelle;form.hidden=true;window.noter&&window.noter('a modifié la tâche : '+nouvelle)},function(){todoErreur('Impossible de modifier cette tâche. Réessayez.')});
       };
       function changer(done){
         if(done===termine)return;var par=window.auteur?window.auteur():'';if(!par)return;
         peindre(done);
-        db.doc('menu/'+id).set({done:done,par:par},{merge:true}).then(function(){window.noter&&window.noter((done?'a terminé : ':'a rouvert : ')+texte.textContent)},function(e){peindre(!done);todoErreur('Impossible de modifier l’état de cette tâche. Réessayez.',e)});
+        db.doc('menu/'+id).set({done:done,par:par},{merge:true}).then(function(){window.noter&&window.noter((done?'a terminé : ':'a rouvert : ')+texte.textContent)},function(){peindre(!done);todoErreur('Impossible de modifier l’état de cette tâche. Réessayez.')});
       }
       peindre(termine);
       li.append(texte,choixEtat,attributionTache,auteur,actions,form);
@@ -2163,9 +2176,11 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
     }
     todoForm.onsubmit=function(e){
       e.preventDefault();var texte=todoInput.value.trim(),par=window.auteur?window.auteur():'';if(!texte||!par)return;
-      db.doc('menu/todo-'+cle()).set({texte:texte,done:false,cree:Date.now(),par:par}).then(function(){todoInput.value='';message(todoStatus,'Tâche ajoutée.');window.noter&&window.noter('a ajouté une tâche : '+texte)},function(e){todoErreur('Impossible d’ajouter cette tâche. Vérifiez votre connexion et réessayez.',e)});
+      db.doc('menu/todo-'+cle()).set({texte:texte,done:false,cree:Date.now(),par:par}).then(function(){todoInput.value='';message(todoStatus,'Tâche ajoutée.');window.noter&&window.noter('a ajouté une tâche : '+texte)},function(){todoErreur('Impossible d’ajouter cette tâche. Vérifiez votre connexion et réessayez.')});
     };
-    db.collection('menu').onSnapshot(function(snapshot){
+    function rendreTodoList(){
+      var snapshot=window._dernierSnapshotTodo;
+      if(!snapshot)return;
       var actifs=new Set(),docs=snapshot.docs.map(function(d){return {id:d.id,data:d.data()}}).filter(function(x){return x.id.indexOf('todo-')===0&&x.data.texte&&!x.data.supprime}).sort(function(a,b){return (a.data.cree||0)-(b.data.cree||0)});
       docs.forEach(function(doc){
         actifs.add(doc.id);var row=todoRows.get(doc.id);
@@ -2173,12 +2188,23 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
         if(document.activeElement!==row.input)row.texte.textContent=doc.data.texte;
         row.peindre(doc.data.done);
         row.afficherResponsables(doc.data.responsables);
-        attribution(row.auteur,doc.data.par);todoList.appendChild(row.li);
+        attribution(row.auteur,doc.data.par);
+        if((todoFiltre==='fait'&&doc.data.done)||(todoFiltre==='afaire'&&!doc.data.done)){
+          todoList.appendChild(row.li);
+        }else{
+          row.li.remove();
+        }
       });
       todoRows.forEach(function(row,id){if(!actifs.has(id)){row.li.remove();todoRows.delete(id)}});
-      if(!docs.length){var empty=document.createElement('li');empty.className='todo-vide';empty.textContent='Aucune tâche pour le moment. Ajoutez la première !';todoList.replaceChildren(empty)}
+      var visibles=docs.filter(function(doc){return (todoFiltre==='fait'&&doc.data.done)||(todoFiltre==='afaire'&&!doc.data.done)});
+      if(!visibles.length){var empty=document.createElement('li');empty.className='todo-vide';empty.textContent=todoFiltre==='afaire'?'Aucune tâche à faire !':'Aucune tâche terminée.';todoList.replaceChildren(empty)}
       else if(todoList.querySelector('.todo-vide'))todoList.querySelector('.todo-vide').remove();
-    },function(e){todoErreur('Impossible de charger la To do list. Rechargez la page.',e)});
+    }
+    window.addEventListener('todo-filtre-change',rendreTodoList);
+    db.collection('menu').onSnapshot(function(snapshot){
+      window._dernierSnapshotTodo=snapshot;
+      rendreTodoList();
+    },function(){todoErreur('Impossible de charger la To do list. Rechargez la page.')});
 
     function creerIdee(id,data){
       var article=document.createElement('article');article.className='recipe toast-new';article.dataset.toastId=id;
@@ -2227,8 +2253,8 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
       var input=document.createElement('input');input.type='text';input.maxLength=120;input.required=true;input.setAttribute('aria-label','Modifier l’élément du menu');
       var save=document.createElement('button');save.type='submit';save.textContent='Enregistrer';form.append(input,save);
       form.onsubmit=function(e){e.preventDefault();var nouveau=input.value.trim(),par=window.auteur?window.auteur():'';if(!nouveau||!par)return;db.doc('menu/'+id).set({texte:nouveau,par:par},{merge:true}).then(function(){texte.textContent=nouveau;form.hidden=true;window.noter&&window.noter('a modifié le menu : '+nouveau)},function(){erreur('Impossible de modifier cet élément. Réessayez.')})};
-      dd.appendChild(texte);
-      if(isApero&&!data.texte)edit.hidden=true;
+      if(!isApero)dd.appendChild(texte);
+      if(isApero)edit.hidden=true;
       edit.onclick=function(){form.hidden=!form.hidden;if(!form.hidden){input.value=texte.textContent;input.focus()}};
       dd.append(author,authorPosition,controls,form);row.append(dt,dd);
       return {row:row,dt:dt,texte:texte,author:author,authorPosition:authorPosition,input:input,form:form};
@@ -2323,6 +2349,49 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 })();
 </script>
 <script>
-document.addEventListener('submit',function(e){e.preventDefault()});
-window.claude.use('db').then(function(db){if(!db)document.getElementById('todo-etat').textContent='Connexion à la base impossible. Vérifiez votre connexion (ou votre bloqueur de publicités) puis rechargez la page.'});
+(function(){
+  var titres=[].slice.call(document.querySelectorAll('#menu .meal h3'));
+  var h3=titres.find(function(el){return el.textContent.trim().toLowerCase().indexOf('réveillon')>=0});
+  if(!h3||!window.claude)return;
+  var meal=h3.closest('.meal'),indexRepas=repasIndex(meal);
+  function repasIndex(m){return [].slice.call(document.querySelectorAll('#menu .meal')).indexOf(m)}
+  if(indexRepas<0)return;
+
+  var entete=document.createElement('div');entete.className='reveillon-entete';
+  var btn=document.createElement('button');btn.type='button';btn.className='reveillon-btn-ajout';btn.textContent='+ Plat';
+  var form=document.createElement('form');form.className='reveillon-form-inline';form.hidden=true;
+  var selCat=document.createElement('select');selCat.setAttribute('aria-label','Catégorie');
+  ['Plat','Entrée','Fromage','Dessert','Apéritif'].forEach(function(c){selCat.add(new Option(c,c))});
+  var inp=document.createElement('input');inp.type='text';inp.maxLength=120;inp.required=true;inp.placeholder='Ex. Huîtres, bûche…';inp.setAttribute('aria-label','Nom du plat pour le réveillon');
+  var sub=document.createElement('button');sub.type='submit';sub.textContent='Ajouter';
+
+  h3.parentNode.insertBefore(entete,h3);
+  form.append(selCat,inp,sub);
+  entete.append(h3,btn,form);
+  btn.onclick=function(){form.hidden=!form.hidden;if(!form.hidden)inp.focus()};
+
+  window.claude.use('db').then(function(db){
+    if(!db)return;
+    form.onsubmit=function(e){
+      e.preventDefault();
+      var texte=inp.value.trim(),par=window.auteur?window.auteur():'';
+      if(!texte||!par)return;
+      var id='menuitem-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      db.doc('menu/'+id).set({
+        repas:indexRepas,
+        categorie:selCat.value,
+        texte:texte,
+        section:selCat.value==='Apéritif',
+        par:par
+      }).then(function(){
+        inp.value='';
+        form.hidden=true;
+        window.noter&&window.noter('a ajouté au réveillon : '+texte);
+      },function(){
+        var sig=document.getElementById('signature');
+        if(sig)sig.textContent='Impossible d’ajouter ce plat. Vérifiez votre connexion et réessayez.';
+      });
+    };
+  });
+})();
 </script><div id="notification-toast" role="status" aria-live="polite"></div></body></html>
