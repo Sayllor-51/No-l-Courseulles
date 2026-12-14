@@ -2072,19 +2072,11 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.className='
   function majCellulesCompletes(){
     document.querySelectorAll('#menu .courses>div').forEach(function(row){
       var btnStatut=row.querySelector('.statut');
-      var estFait=!!(btnStatut&&btnStatut.dataset.e==='2');
-      var detailIng=row.querySelector('.ing');
-      var coursesFaites=true;
-      if(detailIng){
-        var cases=detailIng.querySelectorAll('.ing-ligne input[type="checkbox"]');
-        if(cases.length>0)coursesFaites=[].every.call(cases,function(c){return c.checked});
-      }
-      row.classList.toggle('repas-complet',estFait&&coursesFaites);
+      var platFait=!!(btnStatut&&btnStatut.dataset.e==='2');
+      row.classList.toggle('repas-complet',platFait);
     });
   }
   new MutationObserver(majCellulesCompletes).observe(document.getElementById('menu'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-e','class']});
-  document.getElementById('menu').addEventListener('change',majCellulesCompletes);
   majCellulesCompletes();
 })();
-</script>
-</body></html>
+</script></body></html>
