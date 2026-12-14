@@ -962,7 +962,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 
   <section class="part" id="petitdej" hidden>
     <h2>Petit-déjeuner</h2>
-    <p class="intro">Répartition des provisions pour les matins du séjour entre les deux hébergements et liste de courses globale.</p>
+    <p class="intro">Répartition des provisions pour les matins du séjour entre les deux hébergements et choix des responsables.</p>
 
     <div class="meals" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
       <article class="meal" style="padding:1.1rem; background:var(--paper); border:1.5px solid var(--or); border-radius:1.25rem;">
@@ -977,6 +977,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
           <li><strong>Céréales & Yaourts :</strong> 2 paquets de céréales, 2 packs de yaourts</li>
           <li><strong>Frais :</strong> 15 œufs, 2 kg de fruits de saison (clémentines/bananes)</li>
         </ul>
+        <div class="petitdej-charge-wrap" data-id="airbnb" style="margin-top:1rem;"></div>
       </article>
 
       <article class="meal" style="padding:1.1rem; background:var(--paper); border:1.5px solid var(--or); border-radius:1.25rem;">
@@ -991,39 +992,66 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
           <li><strong>Céréales & Yaourts :</strong> 3 paquets de céréales, 3 packs de yaourts</li>
           <li><strong>Frais :</strong> 20 œufs, 3 kg de fruits de saison (clémentines/bananes)</li>
         </ul>
+        <div class="petitdej-charge-wrap" data-id="cohorte" style="margin-top:1rem;"></div>
       </article>
     </div>
-
-    <article class="meal" style="padding:1.1rem; background:var(--paper); border:1.5px solid var(--or); border-radius:1.25rem;">
-      <h3 style="background:var(--or); color:#2a1d02; padding:.8rem; border-radius:.8rem; margin-top:0; font-size:1.2rem;">🛒 Liste de courses globale pour le petit-déjeuner (16 personnes)</h3>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; padding:.5rem 0; font-size:.95rem;">
-        <div>
-          <h4 style="color:var(--sapin); margin:0 0 .4rem;">Boulangerie & Épicerie</h4>
-          <ul style="padding-left:1.2rem; margin:0; line-height:1.7;">
-            <li>12 baguettes par jour (ou pain de campagne)</li>
-            <li>4 brioches pour le séjour</li>
-            <li>5 plaques de beurre (1,25 kg)</li>
-            <li>5 pots de confiture</li>
-            <li>2 pots de pâte à tartiner</li>
-            <li>5 paquets de café moulu</li>
-            <li>2 boîtes de thé</li>
-            <li>2 boîtes de chocolat en poudre (1 kg)</li>
-          </ul>
-        </div>
-        <div>
-          <h4 style="color:var(--sapin); margin:0 0 .4rem;">Frais & Boissons</h4>
-          <ul style="padding-left:1.2rem; margin:0; line-height:1.7;">
-            <li>14 litres de lait</li>
-            <li>14 bouteilles de jus de fruits (orange / pomme)</li>
-            <li>5 paquets de céréales</li>
-            <li>5 packs de yaourts</li>
-            <li>35 œufs</li>
-            <li>5 kg de fruits frais de saison (clémentines, bananes, pommes)</li>
-          </ul>
-        </div>
-      </div>
-    </article>
   </section>
+  <script>
+  (function(){
+    if(!window.claude)return;
+    window.claude.use('db').then(function(db){
+      if(!db)return;
+      document.querySelectorAll('.petitdej-charge-wrap').forEach(function(wrap){
+        var id=wrap.dataset.id;
+        var s=document.createElement('details');s.className='charge';s.style.width='100%';s.innerHTML='<summary></summary><div></div>';
+        ['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'].forEach(function(n){
+          var l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=n;l.append(c,' '+n);s.lastChild.appendChild(l);
+        });
+        var okBtn=document.createElement('button');
+        okBtn.type='button';
+        okBtn.textContent='✓ OK';
+        okBtn.style.marginTop='.5rem';
+        okBtn.style.padding='.4rem .9rem';
+        okBtn.style.border='0';
+        okBtn.style.borderRadius='2rem';
+        okBtn.style.background='var(--sea, #1f6a5c)';
+        okBtn.style.color='#fff';
+        okBtn.style.fontWeight='700';
+        okBtn.style.gridColumn='1 / -1';
+        okBtn.style.justifySelf='end';
+        okBtn.onclick=function(){s.open=false};
+        s.lastChild.appendChild(okBtn);
+        var v=document.createElement('em');v.className='par';
+        wrap.append(s,v);
+        function resume(s){var q=[].map.call(s.querySelectorAll('input:checked'),function(c){return c.value});s.firstChild.textContent=q.length?'S’en occupent : '+q.join(', '):'Qui s’en occupe ?'}
+        resume(s);
+
+        s.querySelectorAll('input').forEach(function(c){
+          c.onchange=function(){
+            var par=window.auteur?window.auteur():'';
+            if(!par){c.checked=!c.checked;resume(s);return}
+            resume(s);
+            var qui=[].map.call(s.querySelectorAll('input:checked'),function(el){return el.value});
+            db.doc('petitdej/'+id).set({qui:qui,par:par},{merge:true}).then(function(){
+              noter((c.checked?'a pris en charge ':'a retiré sa prise en charge pour ')+(id==='airbnb'?'Airbnb':'Rue de la Cohorte'));
+            },function(){
+              c.checked=!c.checked;resume(s);
+              document.getElementById('signature').textContent='Impossible d’enregistrer. Vérifiez votre connexion et réessayez.';
+            });
+          };
+        });
+
+        db.doc('petitdej/'+id).onSnapshot(function(d){
+          if(!d.exists)return;
+          var x=d.data(),qui=x.qui||[];
+          s.querySelectorAll('input').forEach(function(c){c.checked=qui.indexOf(c.value)>=0});
+          resume(s);
+          if(x.par)v.textContent='Dernière modif par '+x.par;
+        },function(){});
+      });
+    });
+  })();
+  </script>
 
   <section class="part" id="todolist">
     <h2>To do list</h2>
