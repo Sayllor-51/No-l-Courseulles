@@ -1156,7 +1156,7 @@ $('fd').onsubmit=async e=>{
   });
   document.querySelectorAll('#menu .courses dd li').forEach(function(li){var s=document.createElement('span');while(li.firstChild)s.appendChild(li.firstChild);li.appendChild(s)});
   var textes=document.querySelectorAll('#menu .meal h3, #menu .courses dd li > span, #menu .courses dd small, #menu .courses dd > span');
-  var etats=['À faire','En cours','Prêt'];
+  var etats=['À faire','','Fait'];
   var plats=[].filter.call(document.querySelectorAll('#menu .courses dd, #menu .courses dd li'),function(e){return !e.querySelector('ul')});
   var statuts=plats.map(function(p){
     var b=document.createElement('button');b.type='button';b.className='statut';b.dataset.e=0;b.textContent=etats[0];b.disabled=true;p.appendChild(b);
@@ -1179,7 +1179,7 @@ $('fd').onsubmit=async e=>{
         db.doc('plats/p'+i).set({qui:choisis(s)},{merge:true}).then(function(){noter((c.checked?'a ajouté ':'a retiré ')+c.value+' pour « '+intitule(plats[i])+' »')},function(){c.checked=!c.checked;resume(s)});
       }});
       b.onclick=function(){
-        var avant=Number(b.dataset.e),ancien=b.par,n=(avant+1)%3;
+        var avant=Number(b.dataset.e),ancien=b.par,n=avant===2?0:2;
         montrer(b,n,document.getElementById('moi').value||'Quelqu’un');
         db.doc('plats/p'+i).set({etat:n,par:b.par},{merge:true}).then(function(){noter('a marqué « '+intitule(plats[i])+' » : '+etats[n])},function(){montrer(b,avant,ancien)});
       };
@@ -1214,7 +1214,7 @@ $('fd').onsubmit=async e=>{
     });
     db.collection('menu').onSnapshot(function(s){
       s.docs.forEach(function(d){
-        var i=Number(d.id.slice(1)),e=textes[i],t=d.data().texte;
+        var i=d.id.charAt(0)==='t'?Number(d.id.slice(1)):-1,e=textes[i],t=d.data().texte;
         if(e&&typeof t==='string'&&document.activeElement!==e){e.textContent=t;connus[i]=t}
       });
     },function(){etat.textContent='Impossible de charger les modifications du menu. Rechargez la page.'});
@@ -1426,6 +1426,71 @@ h1,h2,h3,.hero h1,.part>h2,.meal h3,.meal.fete h3{font-family:var(--titre);font-
     db.collection('courses').onSnapshot(function(s){
       var m={};s.docs.forEach(function(d){m[d.id]=d.data().coche});
       document.querySelectorAll('.ing input').forEach(function(c){c.checked=!!m[c.dataset.id]});peindre();
+    },function(){});
+  });
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf8f1;--line:#e8dfc6;--or:#d4af37;--or-doux:#f8efd3}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1311;--line:#2f3d35;--or-doux:#2e2a18}}
+body{background-image:radial-gradient(rgba(212,175,55,.18) 1px,transparent 1px);background-size:22px 22px}
+.hero h1,.part>h2,.day>header .num{font-family:'Mountains of Christmas',var(--titre);font-weight:700}
+.part>h2{font-size:2.1rem;color:var(--buoy)}
+.day>header{background:#143628;color:#fff;border:0;border-bottom:4px solid var(--or);border-radius:18px;padding:.8rem 1.2rem;margin-bottom:1rem}
+.day>header *{color:#fff}
+.day.fete>header{background:linear-gradient(135deg,#9e1b24,#6f1017)}
+.tag{margin-left:auto;align-self:center;background:var(--or);color:#143628!important;border-radius:2rem;padding:.2rem .8rem;font:700 .75rem var(--body);text-transform:uppercase}
+.meal,.meal.fete{border:1px solid var(--line)}
+.apero{margin:0 .8rem .8rem;padding:.7rem .9rem;background:var(--or-doux);border-left:4px solid var(--or);border-radius:12px;font-size:.92rem}
+.apero strong{display:block}
+.idees{padding:.6rem .8rem 1rem}
+.idees ul{list-style:none;margin:0;padding:0}
+.idees li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.3rem .2rem}
+.idees summary{cursor:pointer;font-weight:700;color:var(--sea);min-height:2.4rem;display:flex;align-items:center}
+.idees input[type=text]{width:100%;box-sizing:border-box;font:1rem var(--body);padding:.6rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.idees label{display:flex;gap:.5rem;align-items:center;margin:.5rem 0;font-size:.9rem}
+.idees button{font:700 .9rem var(--body);border:0;border-radius:2rem;padding:.5rem 1rem;background:#143628;color:#fff;cursor:pointer}
+.idees li button{background:none;color:var(--buoy);padding:.3rem}
+</style>
+<script>
+(function(){
+  var jours=document.querySelectorAll('#menu .day');
+  [[1,'Réveillon'],[2,'Noël']].forEach(function(x){
+    var j=jours[x[0]];if(!j)return;j.classList.add('fete');
+    var t=document.createElement('span');t.className='tag';t.textContent=x[1];var e=j.querySelector('header');if(e)e.appendChild(t);
+  });
+  var aperos={0:'Cacahuètes, chips, olives, saucisson sec, cidre et jus.',1:'Radis beurre, tomates cerises, gressins.',6:'Olives et restes de charcuterie.'};
+  var blocs=[].map.call(document.querySelectorAll('#menu .meal'),function(m,i){
+    if(aperos[i]){
+      var a=document.createElement('div');a.className='apero';a.innerHTML='<strong>🥂 Idée d’apéritif</strong>';a.append(aperos[i]);
+      var c=m.querySelector('.courses');if(c)c.before(a);else m.appendChild(a);
+    }
+    var z=document.createElement('div');z.className='idees';
+    z.innerHTML='<ul></ul><details><summary>＋ Ajouter une idée à ce repas</summary><form><input type="text" maxlength="60" aria-label="Votre idée" placeholder="Apéritif, dessert…"><label><input type="checkbox"> L’ajouter aussi aux courses</label><button disabled>Ajouter</button></form></details>';
+    m.appendChild(z);return z;
+  });
+  window.claude.use('db').then(function(db){
+    if(!db)return;
+    function cle(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+    blocs.forEach(function(z,i){
+      var f=z.querySelector('form'),champ=f.querySelector('input[type=text]'),aux=f.querySelector('input[type=checkbox]');
+      f.querySelector('button').disabled=false;
+      f.onsubmit=function(e){
+        e.preventDefault();var t=champ.value.trim();if(!t)return;var courses=aux.checked;champ.value='';
+        db.doc('menu/idee-'+cle()).set({idee:t,repas:i}).then(function(){noter('a proposé : '+t)},function(){champ.value=t});
+        if(courses)db.doc('courses/x'+cle()).set({nom:t,coche:false});
+      };
+    });
+    db.collection('menu').onSnapshot(function(s){
+      blocs.forEach(function(z){z.querySelector('ul').textContent=''});
+      s.docs.forEach(function(d){
+        var x=d.data();if(!x.idee||!blocs[x.repas])return;
+        var li=document.createElement('li'),b=document.createElement('button');
+        li.append('💡 '+x.idee,b);b.type='button';b.textContent='Supprimer';
+        b.onclick=function(){if(b.dataset.sur){db.doc('menu/'+d.id).delete().then(function(){noter('a supprimé l’idée : '+x.idee)});return}b.dataset.sur=1;b.textContent='Confirmer ?'};
+        blocs[x.repas].querySelector('ul').appendChild(li);
+      });
     },function(){});
   });
 })();
