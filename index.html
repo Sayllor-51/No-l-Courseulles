@@ -1303,7 +1303,8 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Valençay, 300 g", "déjeuner de Noël"],
       ["Beaufort, 300 g", "déjeuner de Noël"],
       ["Beurre doux, 500 g", "tous les repas"],
-      ["Pâtes feuilletées, 3", "quiches, feuilletés"]
+      ["Pâtes feuilletées, 3", "quiches, feuilletés"],
+      ["Pâtes brisées pour les tartes aux pommes, 2", "dessert du 24 midi"]
     ]],
     ["Épicerie", [
       ["Vinaigre balsamique", "salades"],
@@ -1372,7 +1373,8 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Bûches de Noël pâtissières, 3, à commander", "déjeuner de Noël"],
       ["Baguettes, environ 12 par jour (45 en tout)", "tous les repas"],
       ["Baguettes pour les toasts, 4 le 24 et 4 le 25", "apéritifs, chèvre chaud"],
-      ["Pain de seigle, 2", "fruits de mer"]
+      ["Pain de seigle, 2", "fruits de mer"],
+      ["Pain de campagne, 2", "galantine du réveillon"]
     ]],
     ["Boissons de l'apéritif", [
       ["Cidre brut, 10 bouteilles", "kir normand du 24"],
@@ -1981,11 +1983,28 @@ $('fd').onsubmit=async e=>{
 </script>
 <script>
 (function(){
-  var REGLES=[[/endives/i,'2-0,2-1,4-22,4-14,4-44'],[/saucisses.*lentilles/i,'1-13,4-21,4-23,4-48,2-7,2-9,2-10'],[/quiche/i,'1-3,3-6,3-7,3-9,3-10,3-13,2-2'],[/mâche|chèvre/i,'2-3,3-4,1-4,6-2'],[/canard/i,'1-5,2-8,2-13'],[/vermicelle|bouillon/i,'4-2,4-6'],[/galantine/i,'1-6'],[/fruits de mer/i,'0-4,6-3,2-12'],[/dinde/i,'1-0,4-8,2-13'],[/bûches? glacées?/i,'5-1'],[/bûches? de noël/i,'6-0'],[/spaghett|bolognaise|carbonara/i,'4-7,1-12,4-4,2-9,2-7,3-12'],[/^salade verte/i,'2-4'],[/tartes? aux pommes/i,'2-14'],[/corbeille de fruits|^fruits$/i,'2-16,2-20']];
+  var REGLES=[
+    [/endives/i,'2-0,2-1,4-22,4-14,4-44'],
+    [/saucisses.*lentilles/i,'1-13,4-21,4-23,4-48,2-7,2-9,2-10'],
+    [/quiche/i,'1-3,3-6,3-7,3-9,3-10,3-13,2-2,4-14,4-44'],
+    [/mâche|chèvre/i,'2-3,3-4,1-4,6-2,4-12,4-14,4-44'],
+    [/canard/i,'1-5,2-8,2-13,2-10,2-22'],
+    [/vermicelle|bouillon/i,'4-2,4-6'],
+    [/galantine/i,'1-6,4-5,6-4'],
+    [/fruits de mer/i,'0-4,6-3,2-12,4-3,2-11,2-19,3-8'],
+    [/dinde/i,'1-0,4-8,2-13'],
+    [/bûches? glacées?/i,'5-1'],
+    [/bûches? de noël/i,'6-0'],
+    [/spaghett|bolognaise|carbonara/i,'4-7,1-12,4-4,2-9,2-7,3-12,2-10,4-14'],
+    [/^salade verte/i,'2-4,4-14,4-44'],
+    [/tartes? aux pommes/i,'2-14,4-1,3-8,3-26'],
+    [/corbeille de fruits|^fruits$/i,'2-16,2-20']
+  ];
   var FROMAGES={0:'3-0,3-15,3-16',1:'3-1,3-17,3-18',2:'3-2,3-19,3-20',4:'3-3,3-21,3-22,3-23'};
   function idsPour(p){
     var c=p.cloneNode(true);c.querySelectorAll('.ing,.statut,.charge,.par,.propose,button,details').forEach(function(x){x.remove()});
     var t=c.textContent.trim();
+    if(/^les restes/i.test(t))return '4-32,4-53';
     if(/fromage/i.test(t)){var m=[].indexOf.call(document.querySelectorAll('#menu .meal'),p.closest('.meal'));return FROMAGES[m]||''}
     for(var k=0;k<REGLES.length;k++)if(REGLES[k][0].test(t))return REGLES[k][1];
     return '';
@@ -2886,21 +2905,46 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 </script>
 <script>
 (function(){
-  /* Courses de l'apéritif : chaque idée retenue affiche ses ingrédients, une ligne par produit, à cocher. */
+  /* Courses de tout ce qui n'est pas un plat : idées d'apéritif, boissons, grignotage, courses générales.
+     Chaque ligne est un produit de la liste de courses (mêmes quantités, mêmes cases à cocher que partout). */
   if(!window.claude||!window.claude.use)return;
   var docs={},db=null,ouverts={};
+  var IDEES={
+    0:['4-9','3-11','2-12','2-17','4-36','6-2'],
+    1:['3-14','0-6','2-12','2-21'],
+    2:['1-7','2-14','3-8','6-2'],
+    3:['4-13','3-10','3-7','3-8','4-43','4-36','4-35'],
+    4:['4-15','0-2','0-3','4-45','2-7','2-5','2-23','4-16'],
+    5:['0-5','0-7','4-3','2-12','4-20'],
+    6:['5-0','4-17','6-2','4-20'],
+    7:['4-18','4-46','4-47','4-14','2-12','2-10','2-7','2-15','4-19'],
+    8:['1-8','4-10','4-11','4-36'],
+    9:['1-9','2-14','3-8','4-20'],
+    10:['3-5','6-2','4-12','4-36'],
+    11:['3-25','1-10','4-38','3-7']
+  };
+  var BOISSONS=[
+    {motif:/kir/i,key:'bo-24',ids:['7-0','7-6','7-3']},
+    {motif:/champagne/i,key:'bo-25',ids:['7-1','7-2','7-4']}
+  ];
+  var GRIGNOTAGE=[
+    {key:'gr-23',jour:0,texte:'Chips, cacahuètes, olives, saucissons secs et fruits secs',ids:['4-24','4-25','4-26','4-27','4-49']},
+    {key:'gr-24',jour:1,texte:'Radis, tomates cerises et gressins',ids:['4-28','4-29','4-30']}
+  ];
+  var GENERAL=['6-1','3-8','3-24','4-0','4-34','4-1','4-35','4-36','4-37','4-38','4-40','4-41','4-42','7-5','7-7','4-31','4-50','4-51','4-52','4-33','4-54','4-39','0-0','0-1','1-1','1-2','1-14','2-6','2-18','1-11','5-2','5-3'];
+
   function auteur(){return window.auteur?window.auteur():''}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function alerte(t){var s=document.getElementById('signature');if(s)s.textContent=t}
-  function recette(id){
-    var art=document.querySelector('#recettes .recipe[data-toast-id="'+id+'"]');if(!art)return[];
-    var ul=art.querySelector('.cols ul');
-    var out=[];if(ul)[].forEach.call(ul.querySelectorAll('li'),function(l){l.textContent.trim().split(/,\s+(?![^()]*\))/).forEach(function(x){x=x.trim();if(x)out.push(x.charAt(0).toUpperCase()+x.slice(1))})});return out;
-  }
-  function lignes(id){
-    var out=recette(id).map(function(nom,k){var lid='ap-'+id+'-'+k,o=docs[lid]||{};return {id:lid,nom:typeof o.nom==='string'?o.nom:nom,coche:!!o.coche,supprime:!!o.supprime}});
-    Object.keys(docs).filter(function(k){return docs[k].plat==='ap-'+id&&docs[k].nom}).forEach(function(k){var o=docs[k];out.push({id:k,nom:o.nom,coche:!!o.coche,supprime:!!o.supprime})});
-    return out.filter(function(x){return !x.supprime});
+  function nomDe(id){var b=document.getElementById(id);if(!b)return '';var sp=b.parentNode.querySelector('span');return sp&&sp.firstChild?sp.firstChild.textContent.trim():''}
+  function detailDe(id){var b=document.getElementById(id);if(!b)return '';var s=b.parentNode.querySelector('small:not(.propose)');return s?s.textContent.trim():''}
+  function lignes(key,ids,avecDetail){
+    var out=ids.map(function(raw){
+      var id='c-'+raw,o=docs[id]||{};
+      return {id:id,nom:typeof o.nom==='string'&&o.nom?o.nom:nomDe(id),detail:avecDetail?(typeof o.detail==='string'?o.detail:detailDe(id)):'',coche:!!o.coche,supprime:!!o.supprime};
+    });
+    Object.keys(docs).filter(function(k){return docs[k].plat===key&&docs[k].nom}).forEach(function(k){var o=docs[k];out.push({id:k,nom:o.nom,detail:'',coche:!!o.coche,supprime:!!o.supprime})});
+    return out.filter(function(x){return x.nom&&!x.supprime});
   }
   function ecrire(lid,patch,trace){
     var par=auteur();if(!par)return false;
@@ -2911,7 +2955,9 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
   }
   function ligne(a){
     var row=el('div','ing-ligne'),label=el('label'),c=el('input'),t=el('span',null,a.nom);
-    c.type='checkbox';c.checked=a.coche;label.append(c,t);row.appendChild(label);
+    c.type='checkbox';c.checked=a.coche;
+    if(a.detail){var sm=el('small',null,a.detail);sm.style.cssText='display:block;color:var(--muted);font-size:.74rem;font-weight:400';t.appendChild(sm)}
+    label.append(c,t);row.appendChild(label);
     c.onchange=function(){if(!ecrire(a.id,{coche:c.checked},(c.checked?'a coché : ':'a décoché : ')+a.nom))c.checked=!c.checked};
     var mod=el('button',null,'✎'),ret=el('button',null,'✕');mod.type=ret.type='button';
     mod.setAttribute('aria-label','Modifier '+a.nom);ret.setAttribute('aria-label','Retirer '+a.nom);
@@ -2926,20 +2972,56 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
     };
     row.append(mod,ret);return row;
   }
+  function bloc(key,ids,avecDetail,ouvertParDefaut){
+    var L=lignes(key,ids,avecDetail),n=L.filter(function(a){return a.coche}).length;
+    var d=el('details','ing'),s=el('summary'),corps=el('div','ing-corps'),liste=el('div'),f=el('form'),champ=el('input'),ok=el('button',null,'Ajouter');
+    d.dataset.key=key;
+    s.textContent=!L.length?'Courses : ajouter':(n===L.length?'✓ Courses faites ':'Courses ')+n+'/'+L.length;
+    d.classList.toggle('ok',L.length>0&&n===L.length);d.classList.toggle('moyen',n>0&&n<L.length);
+    champ.type='text';champ.maxLength=120;champ.required=true;champ.placeholder='Ajouter un article';champ.setAttribute('aria-label','Ajouter un article');
+    f.append(champ,ok);L.forEach(function(a){liste.appendChild(ligne(a))});corps.append(liste,f);d.append(s,corps);
+    d.open=(key in ouverts)?!!ouverts[key]:!!ouvertParDefaut;
+    d.addEventListener('toggle',function(){ouverts[key]=d.open});
+    f.onsubmit=function(e){e.preventDefault();var nom=champ.value.trim();if(!nom)return;if(ecrire('x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{nom:nom,coche:false,plat:key},'a ajouté aux courses : '+nom))champ.value=''};
+    return d;
+  }
+  function occupe(d){return d&&d.contains(document.activeElement)&&document.activeElement.type==='text'}
+
+  /* lignes « Pour l'apéro » aux repas du 23 et du 24 midi (rien n'est ajouté au menu de base) */
+  var cibles=[];
+  GRIGNOTAGE.forEach(function(g){
+    var jour=document.querySelectorAll('#menu .day')[g.jour],meal=jour&&jour.querySelector('.meal'),dl=meal&&meal.querySelector('dl.courses');
+    if(!dl)return;
+    var row=document.createElement('div');row.dataset.grignote=g.key;
+    var dt=el('dt','label','Pour l’apéro'),dd=el('dd'),sp=el('span',null,g.texte);dd.appendChild(sp);row.append(dt,dd);
+    dl.insertBefore(row,dl.firstChild);
+    cibles.push({key:g.key,ids:g.ids,detail:false,place:function(d){var old=dd.querySelector('.ing');if(old)old.remove();dd.appendChild(d)},existant:function(){return dd.querySelector('.ing')}});
+  });
+  /* boissons sous « Dans les verres : … » */
+  document.querySelectorAll('#menu .courses dd>small').forEach(function(sm){
+    BOISSONS.forEach(function(b){
+      if(!b.motif.test(sm.textContent))return;
+      var dd=sm.parentNode;
+      cibles.push({key:b.key,ids:b.ids,detail:false,place:function(d){var old=dd.querySelector('.ing[data-key="'+b.key+'"]');if(old)old.remove();sm.after(d)},existant:function(){return dd.querySelector('.ing[data-key="'+b.key+'"]')}});
+    });
+  });
+  /* courses générales */
+  var carte=document.createElement('section');carte.className='courses-generales';
+  carte.innerHTML='<h3>Courses générales</h3><p>Ce qui sert à tous les repas : pain, beurre, assaisonnements, eaux, petits-déjeuners, entretien, et le reste.</p><div class="gen-liste"></div>';
+  var menu=document.getElementById('menu');if(menu)menu.appendChild(carte);
+  var genListe=carte.querySelector('.gen-liste');
+  cibles.push({key:'gen',ids:GENERAL,detail:true,ouvert:true,place:function(d){genListe.replaceChildren(d)},existant:function(){return genListe.querySelector('.ing')}});
+
   function peindre(){
     document.querySelectorAll('#menu li[data-toast-id]').forEach(function(li){
-      var id=li.dataset.toastId,ancien=li.querySelector('.ing');
-      if(ancien&&ancien.contains(document.activeElement)&&document.activeElement.type==='text')return;
-      if(ancien){ouverts[id]=ancien.open;ancien.remove()}
-      var L=lignes(id),n=L.filter(function(a){return a.coche}).length;
-      var d=el('details','ing'),s=el('summary'),corps=el('div','ing-corps'),liste=el('div'),f=el('form'),champ=el('input'),ok=el('button',null,'Ajouter');
-      s.textContent=!L.length?'Courses : ajouter':(n===L.length?'✓ Courses faites ':'Courses ')+n+'/'+L.length;
-      d.classList.toggle('ok',L.length>0&&n===L.length);d.classList.toggle('moyen',n>0&&n<L.length);
-      champ.type='text';champ.maxLength=120;champ.required=true;champ.placeholder='Ajouter un ingrédient';champ.setAttribute('aria-label','Ajouter un ingrédient');
-      f.append(champ,ok);L.forEach(function(a){liste.appendChild(ligne(a))});corps.append(liste,f);d.append(s,corps);
-      d.open=!!ouverts[id];d.addEventListener('toggle',function(){ouverts[id]=d.open});
-      f.onsubmit=function(e){e.preventDefault();var nom=champ.value.trim();if(!nom)return;if(ecrire('x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{nom:nom,coche:false,plat:'ap-'+id},'a ajouté aux courses : '+nom))champ.value=''};
-      li.appendChild(d);
+      var id=li.dataset.toastId,m=/^toast-(\d+)$/.exec(id),ids=m?(IDEES[Number(m[1])]||[]):[],key='ap-'+id,ancien=li.querySelector('.ing');
+      if(occupe(ancien))return;
+      if(ancien)ancien.remove();
+      li.appendChild(bloc(key,ids,false,false));
+    });
+    cibles.forEach(function(c){
+      var ex=c.existant();if(occupe(ex))return;
+      c.place(bloc(c.key,c.ids,c.detail,!!c.ouvert));
     });
   }
   addEventListener('menu-rendu',peindre);
@@ -2959,5 +3041,13 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 #menu:not(.edition-active) .menu-draggable dt::after{content:none}
 .menu-h2-wrap .btn-modifier-menu{display:none!important}
 #menu:not(.edition-active) .meal-entete,#menu:not(.edition-active) .reveillon-entete{align-items:center}
+</style>
+<style>
+.courses-generales{margin:1.6rem 0 0;padding:0 0 .5rem;overflow:hidden;border:1.5px solid var(--or);border-radius:1.25rem;background:var(--paper);box-shadow:var(--ombre)}
+.courses-generales h3{margin:0;padding:1rem 1.1rem;background:var(--nuit);color:#fff;border-bottom:4px solid var(--or);font-family:var(--titre);font-weight:400;font-size:1.4rem}
+.courses-generales p{margin:.7rem 1.1rem .3rem;color:var(--muted);font-size:.88rem}
+.courses-generales .ing{margin:.4rem .7rem .8rem}
+.courses>div[data-cat="pourlapro"]{--cat:#a9740f}
+.courses>div[data-cat="pourlapro"] dt::before{content:"🥂 "}
 </style>
 </body></html>
