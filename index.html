@@ -234,10 +234,10 @@ h1,.part>h2,#recettes>h2,.meal h3,#recettes .recipe h4,.todo-texte,#comptes h3,#
 /* guirlande lumineuse */
 .hero::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:radial-gradient(circle at 12px 11px,#ffd97a 3.5px,transparent 4.5px) 0 0/96px 18px,radial-gradient(circle at 36px 13px,#ff7a7a 3.5px,transparent 4.5px) 0 0/96px 18px,radial-gradient(circle at 60px 11px,#7fe0a8 3.5px,transparent 4.5px) 0 0/96px 18px,radial-gradient(circle at 84px 13px,#8fc4ff 3.5px,transparent 4.5px) 0 0/96px 18px,linear-gradient(#ffffff55,#ffffff55) 0 7px/100% 1px no-repeat}
 .nav{border-top:3px solid var(--or);border-bottom:0;box-shadow:0 4px 14px #1d346118}
-.nav a[href="#menu"]{--c:var(--sapin)}.nav a[href="#recettes"]{--c:var(--airelle)}.nav a[href="#todolist"]{--c:var(--nuit)}.nav a[href="#comptes"]{--c:#8a6418}.nav a[href="#historique"]{--c:var(--prune)}
+.nav a[href="#menu"]{--c:var(--sapin)}.nav a[href="#recettes"]{--c:var(--airelle)}.nav a[href="#petitdej"]{--c:var(--or)}.nav a[href="#todolist"]{--c:var(--nuit)}.nav a[href="#comptes"]{--c:#8a6418}.nav a[href="#historique"]{--c:var(--prune)}
 .nav a,.nav a[aria-current=page]{color:var(--c)}
 .nav a[aria-current=page]{background:var(--c);color:#fff}
-#recettes{--acc:var(--airelle)}#todolist{--acc:var(--nuit)}#comptes{--acc:#86601a}#historique{--acc:var(--prune)}#courses{--acc:var(--sapin)}
+#recettes{--acc:var(--airelle)}#petitdej{--acc:var(--or)}#todolist{--acc:var(--nuit)}#comptes{--acc:#86601a}#historique{--acc:var(--prune)}#courses{--acc:var(--sapin)}
 .part>h2,#recettes>h2{color:var(--acc);text-align:center;font-size:2.1rem}
 .part>h2::after,#recettes>h2::after{content:"✦";display:block;font:1rem/1.6 serif;color:var(--or);background:linear-gradient(var(--or),var(--or)) calc(50% - 2.6rem) 50%/2.5rem 1px no-repeat,linear-gradient(var(--or),var(--or)) calc(50% + 2.6rem) 50%/2.5rem 1px no-repeat}
 .part>.intro{text-align:center}
@@ -350,6 +350,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
     <nav class="nav">
       <a href="#menu">Menu</a>
       <a href="#recettes">Idées apéro</a>
+      <a href="#petitdej">Petit-déj</a>
       <a href="#todolist">To do</a>
       <a href="#comptes">Comptes</a>
       <a href="#historique">Journal</a>
@@ -483,10 +484,10 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
             <div class="when label"><svg class="ico"><use href="#lune"/></svg>Soir</div>
             <h3>Saucisses lentilles de l'arrivée</h3>
             <dl class="courses">
-              <div><dt class="label">Entrée</dt><dd>Salade d’endives, pomme et noix</dd></div>
-              <div><dt class="label">Plat</dt><dd>Saucisses aux lentilles</dd></div>
-              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
-              <div><dt class="label">Dessert</dt><dd>Fruits</dd></div>
+              <div><dt class="label">Entrée</dt><dd>Salade d’endives, pomme et noix (3 kg d'endives, 8 pommes, 400g de cerneaux de noix)</dd></div>
+              <div><dt class="label">Plat</dt><dd>Saucisses aux lentilles (16 saucisses de Toulouse / 2,5 kg, 1,5 kg de lentilles vertes)</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages affinés (1,2 kg : Comté, Chèvre cendré, Camembert au lait cru)</dd></div>
+              <div><dt class="label">Dessert</dt><dd>Corbeille de fruits de saison (4 kg de clémentines et fruits)</dd></div>
             </dl>
           </div>
         </article>
@@ -509,9 +510,9 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
             <div class="when label"><svg class="ico"><use href="#soleil"/></svg>Midi</div>
             <h3>Le déjeuner tout simple</h3>
             <dl class="courses">
-              <div><dt class="label">Plat</dt><dd>Quiche et salade verte</dd></div>
-              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
-              <div><dt class="label">Dessert</dt><dd>Dessert du jour</dd></div>
+              <div><dt class="label">Plat</dt><dd>5 Quiches lorraines géantes (1,5 kg de lardons, 2,5 L de crème, 25 œufs) et salade verte (3 salades)</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages (1 kg : Saint-Nectaire, Cantal, Reblochon)</dd></div>
+              <div><dt class="label">Dessert</dt><dd>Tartes aux pommes (2 tartes / 12 pommes)</dd></div>
             </dl>
           </div>
         </article>
@@ -555,11 +556,11 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
                 </ul>
                 <small>Dans les verres : kir normand au cidre, jus de pomme pour les enfants.</small>
               </dd></div>
-              <div><dt class="label">Entrée</dt><dd>Mâche, chèvre chaud et gésiers de canard</dd></div>
-              <div><dt class="label">Plat</dt><dd>Cuisse de canard confite, pommes de terre et haricots verts</dd></div>
-              <div><dt class="label">Salade</dt><dd>Salade verte</dd></div>
-              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
-              <div><dt class="label">Dessert</dt><dd>Bûche glacée</dd></div>
+              <div><dt class="label">Entrée</dt><dd>Salade de mâche (1,2 kg), chèvre chaud (4 bûches) et gésiers de canard confits (1,5 kg)</dd></div>
+              <div><dt class="label">Plat</dt><dd>16 Cuisses de canard confites, pommes de terre sautées (6 kg) et haricots verts (5 kg)</dd></div>
+              <div><dt class="label">Salade</dt><dd>Salade verte croquante (2 salades)</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages fins (1,2 kg : Brillat-Savarin, Comté affiné, Roquefort)</dd></div>
+              <div><dt class="label">Dessert</dt><dd>3 Bûches glacées</dd></div>
             </dl>
           </div>
         </article>
@@ -579,8 +580,8 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
             <div class="when label"><svg class="ico"><use href="#etoile"/></svg>Nuit, après la messe</div>
             <h3>Le réveillon</h3>
             <dl class="courses">
-              <div><dt class="label">Pour se réchauffer</dt><dd>Bouillon de vermicelle</dd></div>
-              <div><dt class="label">Ensuite</dt><dd>Galantine <span class="todo">et un complément encore à choisir</span></dd></div>
+              <div><dt class="label">Pour se réchauffer</dt><dd>Bouillon de vermicelle (20 cubes de bouillon, 400g de vermicelles)</dd></div>
+              <div><dt class="label">Ensuite</dt><dd>Galantine de volaille (2 kg / 24 tranches) avec cornichons et pain de campagne</dd></div>
             </dl>
           </div>
         </article>
@@ -626,10 +627,10 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
                 </ul>
                 <small>Dans les verres : champagne ou pommeau, jus de pomme pétillant pour les enfants.</small>
               </dd></div>
-              <div><dt class="label">Entrée</dt><dd>Fruits de mer <span class="todo">à confirmer</span></dd></div>
-              <div><dt class="label">Plat</dt><dd>Dinde farcie, marrons et haricots</dd></div>
-              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
-              <div><dt class="label">Dessert</dt><dd>Bûche de Noël</dd></div>
+              <div><dt class="label">Entrée</dt><dd>Grand plateau de fruits de mer royal pour 16 personnes (huîtres, langoustines, bulots, crevettes)</dd></div>
+              <div><dt class="label">Plat</dt><dd>Dinde farcie aux marrons (8 à 9 kg), marrons glacés (2,5 kg) et haricots verts</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages de fête (1,2 kg : Époisses, Comté affiné, Valençay, Beaufort)</dd></div>
+              <div><dt class="label">Dessert</dt><dd>3 Bûches de Noël pâtissières traditionnelles</dd></div>
             </dl>
           </div>
         </article>
@@ -646,7 +647,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
             <div class="when label"><svg class="ico"><use href="#lune"/></svg>Soir</div>
             <h3>Le soir des restes</h3>
             <dl class="courses">
-              <div><dt class="label">À table</dt><dd>Les restes du déjeuner de Noël et du réveillon<small>Dinde, marrons, haricots, galantine, bouillon, fromage et bûche.</small></dd></div>
+              <div><dt class="label">À table</dt><dd>Les restes du déjeuner de Noël et du réveillon<small>Dinde, marrons, haricots, galantine, bouillon, fromages assortis et parts de bûche.</small></dd></div>
             </dl>
           </div>
         </article>
@@ -669,9 +670,9 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
           </svg>
           <div>
             <div class="when label"><svg class="ico"><use href="#soleil"/></svg>Midi</div>
-            <h3>Les pâtes avant la route</h3>
+            <h3>Le déjeuner de départ</h3>
             <dl class="courses">
-              <div><dt class="label">Plat</dt><dd>Spaghettis carbonara ou bolognaise</dd></div>
+              <div><dt class="label">Plat</dt><dd>Spaghettis à la bolognaise (2,5 kg de spaghettis, 2,5 kg de bœuf haché, 3 kg de tomates concassées, parmesan 400g)</dd></div>
             </dl>
           </div>
         </article>
@@ -959,6 +960,71 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
     </div>
   </section>
 
+  <section class="part" id="petitdej" hidden>
+    <h2>Petit-déjeuner</h2>
+    <p class="intro">Répartition des provisions pour les matins du séjour entre les deux hébergements et liste de courses globale.</p>
+
+    <div class="meals" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
+      <article class="meal" style="padding:1.1rem; background:var(--paper); border:1.5px solid var(--or); border-radius:1.25rem;">
+        <h3 style="background:var(--sapin); color:#fff; padding:.8rem; border-radius:.8rem; margin-top:0; font-size:1.2rem;">🏡 Airbnb (7 personnes)</h3>
+        <ul style="padding-left:1.2rem; margin:0; line-height:1.8; font-size:.92rem;">
+          <li><strong>Pain :</strong> 5 baguettes par jour / pains de campagne</li>
+          <li><strong>Brioches :</strong> 2 brioches</li>
+          <li><strong>Beurre :</strong> 2 plaques de 250g (demi-sel et doux)</li>
+          <li><strong>Tartinades :</strong> 2 pots de confiture variée, 1 pot de pâte à tartiner</li>
+          <li><strong>Boissons chaudes :</strong> 2 paquets de café moulu, 1 boîte de thé, 1 boîte de chocolat en poudre (1 kg)</li>
+          <li><strong>Lait & Jus :</strong> 6 litres de lait, 6 bouteilles de jus de fruits (orange/pomme)</li>
+          <li><strong>Céréales & Yaourts :</strong> 2 paquets de céréales, 2 packs de yaourts</li>
+          <li><strong>Frais :</strong> 15 œufs, 2 kg de fruits de saison (clémentines/bananes)</li>
+        </ul>
+      </article>
+
+      <article class="meal" style="padding:1.1rem; background:var(--paper); border:1.5px solid var(--or); border-radius:1.25rem;">
+        <h3 style="background:var(--nuit); color:#fff; padding:.8rem; border-radius:.8rem; margin-top:0; font-size:1.2rem;">🏠 Rue de la Cohorte (9 personnes)</h3>
+        <ul style="padding-left:1.2rem; margin:0; line-height:1.8; font-size:.92rem;">
+          <li><strong>Pain :</strong> 7 baguettes par jour / pains de campagne</li>
+          <li><strong>Brioches :</strong> 2 brioches</li>
+          <li><strong>Beurre :</strong> 3 plaques de 250g (demi-sel et doux)</li>
+          <li><strong>Tartinades :</strong> 3 pots de confiture variée, 1 pot de pâte à tartiner</li>
+          <li><strong>Boissons chaudes :</strong> 3 paquets de café moulu, 1 boîte de thé, 1 boîte de chocolat en poudre (1 kg)</li>
+          <li><strong>Lait & Jus :</strong> 8 litres de lait, 8 bouteilles de jus de fruits (orange/pomme)</li>
+          <li><strong>Céréales & Yaourts :</strong> 3 paquets de céréales, 3 packs de yaourts</li>
+          <li><strong>Frais :</strong> 20 œufs, 3 kg de fruits de saison (clémentines/bananes)</li>
+        </ul>
+      </article>
+    </div>
+
+    <article class="meal" style="padding:1.1rem; background:var(--paper); border:1.5px solid var(--or); border-radius:1.25rem;">
+      <h3 style="background:var(--or); color:#2a1d02; padding:.8rem; border-radius:.8rem; margin-top:0; font-size:1.2rem;">🛒 Liste de courses globale pour le petit-déjeuner (16 personnes)</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; padding:.5rem 0; font-size:.95rem;">
+        <div>
+          <h4 style="color:var(--sapin); margin:0 0 .4rem;">Boulangerie & Épicerie</h4>
+          <ul style="padding-left:1.2rem; margin:0; line-height:1.7;">
+            <li>12 baguettes par jour (ou pain de campagne)</li>
+            <li>4 brioches pour le séjour</li>
+            <li>5 plaques de beurre (1,25 kg)</li>
+            <li>5 pots de confiture</li>
+            <li>2 pots de pâte à tartiner</li>
+            <li>5 paquets de café moulu</li>
+            <li>2 boîtes de thé</li>
+            <li>2 boîtes de chocolat en poudre (1 kg)</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color:var(--sapin); margin:0 0 .4rem;">Frais & Boissons</h4>
+          <ul style="padding-left:1.2rem; margin:0; line-height:1.7;">
+            <li>14 litres de lait</li>
+            <li>14 bouteilles de jus de fruits (orange / pomme)</li>
+            <li>5 paquets de céréales</li>
+            <li>5 packs de yaourts</li>
+            <li>35 œufs</li>
+            <li>5 kg de fruits frais de saison (clémentines, bananes, pommes)</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+
   <section class="part" id="todolist">
     <h2>To do list</h2>
     <p class="intro">Les tâches sont partagées et modifiables par toute la famille. Rouge : à faire. Vert : fait.</p>
@@ -1037,9 +1103,9 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 (function () {
   var rayons = [
     ["Poissonnerie", [
-      [null],
-      [null],
-      [null],
+      ["Saumon fumé en tranches, 1 kg", "entrées ou toasts"],
+      ["Rillettes de la mer variées, 4 pots", "apéritifs"],
+      ["Crevettes roses cuites décortiquées, 64 pièces", "apéritif du 24"],
       ["Crevettes roses cuites décortiquées, 64 pièces", "apéritif du 24"],
       ["Plateau de fruits de mer royal pour 16, à commander", "déjeuner de Noël"],
       ["Bulots cuits, 2,5 kg, et crevettes roses cuites, 1,5 kg", "apéritif du 24"],
@@ -1047,9 +1113,9 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
     ]],
     ["Boucherie et charcuterie", [
       ["Dinde farcie de 8 à 9 kg, à commander", "déjeuner de Noël"],
-      [null],
-      [null],
-      ["Lardons, 900 g", "quiche pour 16"],
+      ["Rôti de porc ou filet mignon, 2,5 kg", "plat simple ou déjeuner"],
+      ["Jambon blanc et jambon sec en tranches, 800 g", "entrées et sandwichs"],
+      ["Lardons, 1,5 kg", "5 quiches pour 16"],
       ["Gésiers de canard confits, 1,5 kg", "dîner du 24"],
       ["Cuisses de canard confites, 16", "dîner du 24"],
       ["Galantine, 2 kg (environ 24 tranches)", "réveillon"],
@@ -1062,12 +1128,12 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Saucisses de Toulouse, 16 (environ 2,5 kg)", "saucisses lentilles"]
     ]],
     ["Fruits et légumes", [
-      [null],
+      ["Tomates et avocats, 2 kg", "salades composées"],
       ["Carottes, 4 kg", "rouleaux de printemps, houmous, bolognaise, saucisses lentilles"],
       ["Pommes de terre, 6 kg", "dîner du 24"],
       ["Oignons, 2 kg", "bolognaise, saucisses lentilles"],
       ["Ail, 3 têtes", "pommes de terre, saucisses lentilles"],
-      [null],
+      ["Échalotes et persil plat, 500 g", "vinaigrettes, poissons et fruits de mer"],
       ["Citrons, 16", "apéritifs, fruits de mer"],
       ["Mâche, 1,2 kg", "dîner du 24"],
       ["Salades vertes, 8", "24 midi, 24 soir, 25 soir, rouleaux de printemps"],
@@ -1080,27 +1146,27 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Pommes pour la salade, 8", "salade d’endives"]
     ]],
     ["Crémerie", [
-      ["Plateau de fromages, environ 4,5 kg en tout", "4 repas pour 16"],
+      ["Plateau de fromages variés (comté, camembert, roquefort, chèvre, pont-l'évêque), 4,5 kg", "4 repas pour 16"],
       ["Camemberts, 4", "apéritif du 25"],
       ["Bûches de chèvre, 4", "dîner du 24"],
-      ["Crème fraîche, 1,5 l", "quiche pour 16"],
-      ["Œufs, 30", "quiches, gougères, dorure"],
+      ["Crème fraîche, 2,5 l", "5 quiches pour 16"],
+      ["Œufs, 40", "5 quiches, gougères, dorure"],
       ["Œufs, 16 de plus", "si carbonara"],
-      ["Beurre demi-sel, 1 kg, and beurre doux, 500 g", ""],
-      ["Lait, 1 l", "quiche pour 16"],
-      ["Comté râpé, 600 g", "gougères, quiche"],
+      ["Beurre demi-sel, 1 kg, et beurre doux, 500 g", "tous les repas"],
+      ["Lait, 1,5 l", "5 quiches pour 16"],
+      ["Comté râpé, 800 g", "gougères, quiches"],
       ["Fromage frais, 400 g", "apéritif du 24"],
       ["Parmesan, 400 g", "spaghettis"],
-      ["Pâtes brisées, 6, et pâtes feuilletées, 3", "quiches, feuilletés"],
+      ["Pâtes brisées, 5, et pâtes feuilletées, 3", "quiches, feuilletés"],
       ["Mini-blinis, 64", "apéritif du 24"]
     ]],
     ["Épicerie", [
-      [null],
-      [null],
+      ["Vinaigre balsamique et huile de tournesol", "salades"],
+      ["Sucre en poudre, sel fin, poivre et épices", "cuisine générale"],
       ["Bouillon de volaille, 20 cubes", "réveillon"],
-      [null],
+      ["Mayonnaise en grand pot (2) et moutarde (2 pots)", "sauces et apéritifs"],
       ["Tomates concassées, 3 kg de plus", "si bolognaise"],
-      [null],
+      ["Cornichons et câpres, 2 pots", "charcuterie et poissons"],
       ["Vermicelles, 400 g", "réveillon"],
       ["Spaghettis, 2,5 kg", "26 midi"],
       ["Marrons cuits, 2,5 kg", "déjeuner de Noël"],
@@ -1109,7 +1175,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Confit d'oignon, 2 pots", "apéritif du 25"],
       ["Miel, moutarde, cornichons, mayonnaise", "en quantité pour 16"],
       ["Farine, 300 g, et noix de muscade", "gougères"],
-      ["Huile d'olive, huile et vinaigre pour les salades", ""],
+      ["Huile d'olive, huile et vinaigre pour les salades", "assaisonnement"],
       ["Galettes de riz, 32, et vermicelles de riz, 300 g", "apéritif du 24"],
       ["Sauce pour nems, 2 bouteilles", "apéritif du 24"],
       ["Gros sel, 1 kg", "escargots"],
@@ -1125,14 +1191,18 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Saucissons secs, 5", "apéritif du 23"],
       ["Radis, 8 bottes", "apéritif du 24 midi"],
       ["Tomates cerises, 2 kg", "apéritif du 24 midi"],
-      ["Gressins, 6 paquets", "apéritif du 24 midi"]
+      ["Gressins, 6 paquets", "apéritif du 24 midi"],
+      ["Café (4 paquets), thé, chocolat en poudre et confiture", "petits-déjeuners"],
+      ["Papier aluminium et film étirable", "conservation des restes"],
+      ["Sacs poubelle grand format (2 rouleaux) et essuie-tout (4 rouleaux)", "maison"]
     ]],
     ["Surgelés", [
       ["Escargots préparés au beurre persillé, 6 douzaines", "apéritif du 25"],
-      ["Bûches glacées, 3", "dîner du 24"]
+      ["Bûches glacées, 3", "dîner du 24"],
+      ["Bacs de glace vanille et sorbet fruits rouges, 3 bacs", "dessert et compléments"]
     ]],
     ["Boulangerie et pâtisserie", [
-      ["Bûches de Noël, 3, à commander", "déjeuner de Noël"],
+      ["Bûches de Noël pâtissières, 3, à commander", "déjeuner de Noël"],
       ["Baguettes, environ 12 par jour (45 en tout)", "tous les repas"],
       ["Baguettes pour les toasts, 4 le 24 et 4 le 25", "apéritifs, chèvre chaud"],
       ["Pain de seigle, 2", "fruits de mer"]
@@ -1142,7 +1212,8 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Champagne, 10 bouteilles", "25 midi"],
       ["Pommeau, 2 bouteilles", "25 midi"],
       ["Jus de pomme, 6 l", "enfants"],
-      ["Jus de pomme pétillant, 4 bouteilles", "enfants"]
+      ["Jus de pomme pétillant, 4 bouteilles", "enfants"],
+      ["Eaux plates et gazeuses, 24 bouteilles de 1,5 l", "tous les repas"]
     ]]
   ];
 
@@ -1356,7 +1427,7 @@ $('fd').onsubmit=async e=>{
   var parties=document.querySelectorAll('section.part'),liens=document.querySelectorAll('.nav a');
   function onglet(){
     var h=location.hash.slice(1);
-    if(['menu','recettes','courses','todolist','comptes','historique'].indexOf(h)<0)h='menu';
+    if(['menu','recettes','petitdej','courses','todolist','comptes','historique'].indexOf(h)<0)h='menu';
     parties.forEach(function(p){p.hidden=p.id!==h});
     liens.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false')});
   }
