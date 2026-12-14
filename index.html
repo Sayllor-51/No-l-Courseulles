@@ -1907,13 +1907,15 @@ $('fd').onsubmit=async e=>{
           },function(){afficherResponsables(ancien);todoErreur('Impossible d’enregistrer les responsables. Réessayez.')});
         };
       });
-var okBtn=document.createElement('button');okBtn.type='button';okBtn.className='todo-action';okBtn.textContent='OK';okBtn.style.marginTop='.4rem';okBtn.onclick=function(){attributionTache.open=false};choix.appendChild(okBtn);
+var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent='✓ OK';okBtn.style.marginTop='.5rem';okBtn.style.padding='.4rem .9rem';okBtn.style.border='0';okBtn.style.borderRadius='2rem';okBtn.style.background='var(--sea, #1f6a5c)';okBtn.style.color='#fff';okBtn.style.fontWeight='700';okBtn.style.gridColumn='1 / -1';okBtn.style.justifySelf='end';okBtn.onclick=function(){attributionTache.open=false};choix.appendChild(okBtn);
       attributionTache.append(resume,choix);
       afficherResponsables(responsables);
       var modifier=bouton('Modifier','todo-action',function(){form.hidden=!form.hidden;if(!form.hidden){input.value=texte.textContent;input.focus()}});
       var supprimer=bouton('Supprimer','todo-action todo-delete',function(){
         if(supprimer.dataset.confirm!=='oui'){supprimer.dataset.confirm='oui';supprimer.textContent='Confirmer ?';return}
         var par=window.auteur?window.auteur():'';if(!par)return;db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé la tâche : '+texte.textContent)},function(){todoErreur('Impossible de supprimer cette tâche. Réessayez.')});
+      });
+var par=window.auteur?window.auteur():'';if(!par)return;db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé la tâche : '+texte.textContent)},function(){todoErreur('Impossible de supprimer cette tâche. Réessayez.')});
       });
       var actions=document.createElement('div');actions.className='todo-actions';actions.append(modifier,supprimer);
       var form=document.createElement('form');form.className='todo-edit';form.hidden=true;
