@@ -210,11 +210,11 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
     <h1><span>Noël à</span>Courseulles-sur-Mer</h1>
     <p>Le menu des quatre jours, les toasts de l'apéritif, la liste de courses et le partage des prix.</p>
     <nav class="nav">
-      <a href="#menu">Le menu</a>
-      <a href="#recettes">Les toasts</a>
-      <a href="#courses">Les courses</a>
-      <a href="#comptes">Les comptes</a>
-      <a href="#historique">Historique</a>
+      <a href="#menu">Menu</a>
+      <a href="#recettes">Toasts</a>
+      <a href="#courses">Courses</a>
+      <a href="#comptes">Comptes</a>
+      <a href="#historique">Journal</a>
     </nav>
     <label>Je suis <select id="moi" style="font:inherit;padding:.4rem;border-radius:6px"><option value="">à choisir</option></select></label>
   </div>
@@ -283,12 +283,12 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
 <div class="wrap">
 
   <section class="part" id="menu">
-    <h2>Les quatre jours en un coup d'œil</h2>
+    <h2>Le menu jour par jour</h2>
     <p class="intro">Trois repas de fête, entourés de repas simples.</p>
     <div class="days">
       <div>
         <div class="num">23</div><div class="dow">mercredi</div>
-        <ul><li><svg class="ico"><use href="#lune"/></svg>Paella</li></ul>
+        <ul><li><svg class="ico"><use href="#lune"/></svg>Saucisses lentilles</li></ul>
       </div>
       <div>
         <div class="num">24</div><div class="dow">jeudi</div>
@@ -337,10 +337,10 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
           </svg>
           <div>
             <div class="when label"><svg class="ico"><use href="#lune"/></svg>Soir</div>
-            <h3>La paella de l'arrivée</h3>
+            <h3>Saucisses lentilles de l'arrivée</h3>
             <dl class="courses">
-              <div><dt class="label">Entrée</dt><dd>Soupe</dd></div>
-              <div><dt class="label">Plat</dt><dd>Paella</dd></div>
+              <div><dt class="label">Entrée</dt><dd>Salade d’endives, pomme et noix</dd></div>
+              <div><dt class="label">Plat</dt><dd>Saucisses aux lentilles</dd></div>
               <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
               <div><dt class="label">Dessert</dt><dd>Fruits</dd></div>
             </dl>
@@ -814,7 +814,7 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
     <div class="hyp">
       <strong>Ce que la liste suppose</strong>
       <ul>
-        <li>Une quiche lorraine le 24 midi et une soupe de légumes le 23.</li>
+        <li>Une quiche lorraine le 24 midi et des saucisses aux lentilles le 23.</li>
         <li>Les deux sauces du 26 sont listées : n'achetez que celle que vous retenez.</li>
         <li>Restent à décider : le dessert du 24 midi, le complément du réveillon et le contenu du plateau de fruits de mer.</li>
       </ul>
@@ -862,9 +862,9 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
 (function () {
   var rayons = [
     ["Poissonnerie", [
-      ["Moules, 2 kg", "paella"],
-      ["Crevettes ou gambas crues, 32 pièces", "paella"],
-      ["Anneaux de calamar, 800 g", "paella"],
+      [null],
+      [null],
+      [null],
       ["Crevettes roses cuites décortiquées, 32 pièces", "apéritif du 24"],
       ["Plateau de fruits de mer pour 16, à commander", "déjeuner de Noël"],
       ["Bulots cuits, 1 kg, et crevettes roses cuites, 600 g", "apéritif du 24"],
@@ -872,8 +872,8 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
     ]],
     ["Boucherie et charcuterie", [
       ["Dinde farcie de 6 à 7 kg, à commander", "déjeuner de Noël"],
-      ["Hauts de cuisse de poulet, 16 pièces (environ 2 kg)", "paella"],
-      ["Chorizo, 400 g", "paella"],
+      [null],
+      [null],
       ["Lardons, 600 g", "quiche"],
       ["Gésiers de canard confits, 800 g", "dîner du 24"],
       ["Cuisses de canard confites, 16", "dîner du 24"],
@@ -883,23 +883,26 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
       ["Boudins blancs, 4", "apéritif du 25"],
       ["Chipolatas, 8", "apéritif du 25"],
       ["Lardons, 600 g de plus", "si carbonara"],
-      ["Bœuf haché, 1,2 kg", "si bolognaise"]
+      ["Bœuf haché, 1,2 kg", "si bolognaise"],
+      ["Saucisses de Toulouse, 16 (environ 2 kg)", "saucisses lentilles"]
     ]],
     ["Fruits et légumes", [
-      ["Poireaux, 1 kg", "soupe"],
-      ["Carottes, 2 kg", "soupe, rouleaux de printemps, houmous, bolognaise"],
-      ["Pommes de terre, 4 kg", "soupe, dîner du 24"],
-      ["Oignons, 1,5 kg", "soupe, paella, bolognaise"],
-      ["Ail, 2 têtes", "paella, pommes de terre"],
-      ["Poivrons, 4", "paella"],
-      ["Citrons, 11", "paella, apéritifs, fruits de mer"],
+      [null],
+      ["Carottes, 2 kg", "rouleaux de printemps, houmous, bolognaise, saucisses lentilles"],
+      ["Pommes de terre, 4 kg", "dîner du 24"],
+      ["Oignons, 1,5 kg", "bolognaise, saucisses lentilles"],
+      ["Ail, 2 têtes", "pommes de terre, saucisses lentilles"],
+      [null],
+      ["Citrons, 11", "apéritifs, fruits de mer"],
       ["Mâche, 600 g", "dîner du 24"],
       ["Salades vertes, 6", "24 midi, 24 soir, 25 soir, rouleaux de printemps"],
       ["Haricots verts, 4 kg (frais ou surgelés)", "dîner du 24, déjeuner de Noël"],
       ["Pommes, 5", "apéritifs"],
       ["Concombres, 2", "houmous"],
       ["Clémentines, 3 kg, et fruits de saison", "dessert du 23"],
-      ["Ciboulette, aneth, persil, menthe", "apéritifs, haricots, pommes de terre"]
+      ["Ciboulette, aneth, persil, menthe", "apéritifs, haricots, pommes de terre"],
+      ["Endives, 2 kg", "salade d’endives"],
+      ["Pommes, 5", "salade d’endives"]
     ]],
     ["Crémerie", [
       ["Plateau de fromages, environ 3 kg en tout", "4 repas"],
@@ -917,12 +920,12 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
       ["Mini-blinis, 32", "apéritif du 24"]
     ]],
     ["Épicerie", [
-      ["Riz rond à paella, 1,3 kg", "paella"],
-      ["Épices à paella ou safran", "paella"],
-      ["Bouillon de volaille, 10 cubes", "paella, réveillon"],
-      ["Tomates concassées, 800 g", "paella"],
+      [null],
+      [null],
+      ["Bouillon de volaille, 10 cubes", "réveillon"],
+      [null],
       ["Tomates concassées, 1,5 kg de plus", "si bolognaise"],
-      ["Petits pois, 500 g", "paella"],
+      [null],
       ["Vermicelles, 250 g", "réveillon"],
       ["Spaghettis, 1,6 kg", "26 midi"],
       ["Marrons cuits, 1,5 kg", "déjeuner de Noël"],
@@ -937,7 +940,10 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
       ["Gros sel", "escargots"],
       ["Pois chiches, 2 boîtes de 400 g, tahin et cumin", "houmous"],
       ["Pain pita, 2 paquets", "houmous"],
-      ["Piques en bois, 100", "apéritifs"]
+      ["Piques en bois, 100", "apéritifs"],
+      ["Lentilles vertes, 1,2 kg", "saucisses lentilles"],
+      ["Cerneaux de noix, 200 g", "salade d’endives"],
+      ["Thym et laurier", "saucisses lentilles"]
     ]],
     ["Surgelés", [
       ["Escargots préparés au beurre persillé, 4 douzaines", "apéritif du 25"],
@@ -968,6 +974,7 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
     h.textContent = r[0];
     sec.appendChild(h);
     r[1].forEach(function (it, j) {
+      if (!it[0]) return;
       var id = "c-" + i + "-" + j;
       var lab = document.createElement("label");
       var box = document.createElement("input");
@@ -1289,7 +1296,7 @@ details.charge label{display:flex;gap:.4rem;align-items:center;min-height:2rem}
 </style>
 <script>
 (function(){
-  var cles=[['paella','soupe','dessert du 23'],['quiche'],['dîner du 24','apéritif du 24','kir normand'],['réveillon'],['déjeuner de Noël','apéritif du 25','escargots','houmous','fruits de mer'],[],['spaghettis','carbonara','bolognaise'],[]];
+  var cles=[['saucisses lentilles','salade d’endives','dessert du 23'],['quiche'],['dîner du 24','apéritif du 24','kir normand'],['réveillon'],['déjeuner de Noël','apéritif du 25','escargots','houmous','fruits de mer'],[],['spaghettis','carbonara','bolognaise'],[]];
   var articles=[].map.call(document.querySelectorAll('#courses input[type=checkbox]'),function(c){var s=c.parentNode.querySelector('small');return {id:c.id,plat:s?s.textContent:''}});
   var liens=[];
   document.querySelectorAll('#menu .meal').forEach(function(m,i){
@@ -1331,4 +1338,29 @@ details.charge label{display:flex;gap:.4rem;align-items:center;min-height:2rem}
   });
 })();
 </script>
+<style>
+:root{--bg:#f6f3ee;--paper:#fff;--ink:#1f2a24;--muted:#6b746e;--line:#e7e1d8;--brass:#8a6a2f;--buoy:#a8323a;--night:#173f32;--night-ink:#fff;--night-muted:#c4d6cd;--sea:#1d7354;--ombre:0 1px 2px rgba(23,40,32,.06),0 8px 24px rgba(23,40,32,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#101714;--paper:#19231f;--ink:#eef2ef;--muted:#9fada5;--line:#2b3a33;--brass:#d7b577;--buoy:#f08b90;--night:#123329;--sea:#6fcfa6;--ombre:none}}
+body{background:var(--bg);padding-bottom:calc(5rem + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+.hero{background:linear-gradient(135deg,#173f32,#245c48);color:#fff;border-radius:0 0 24px 24px}
+.hero .wrap{text-align:left}.hero h1{font-size:2rem}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:nowrap;gap:0;margin:0;background:var(--paper);border-top:1px solid var(--line);padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom,0px))}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.1rem;border:0;border-radius:12px;padding:.35rem 0;font-size:.72rem;font-weight:700;color:var(--muted);text-decoration:none}
+.nav a::before{font-size:1.3rem;line-height:1.2}
+.nav a[href="#menu"]::before{content:"🍽️"}.nav a[href="#recettes"]::before{content:"🥂"}.nav a[href="#courses"]::before{content:"🛒"}.nav a[href="#comptes"]::before{content:"💶"}.nav a[href="#historique"]::before{content:"🕘"}
+.nav a[aria-current=page]{background:rgba(29,115,84,.14);color:var(--ink)}
+.part>h2{font-size:1.5rem}
+.meal,.meal.fete,.recipe,#comptes .bloc,#courses section,#plus{background:var(--paper);border:0;border-radius:18px;box-shadow:var(--ombre);padding:1.15rem}
+#courses section,#plus{margin-bottom:1rem}
+.courses dt{text-transform:uppercase;letter-spacing:.08em;font-size:.7rem}
+.courses dd,.courses dd ul{font-weight:600}
+.statut{padding:.35rem .9rem;border-radius:2rem}
+details.charge{border-radius:2rem;background:var(--bg);border-color:transparent}details.charge[open]{border-radius:14px}
+.onglets{gap:.4rem}.onglets button{border:0;border-radius:2rem;box-shadow:var(--ombre)}
+.onglets button[aria-pressed=true]{background:#a8323a;color:#fff}
+#courses label{display:flex;gap:.7rem;align-items:center;min-height:2.75rem}
+#courses input[type=checkbox]{width:1.35rem;height:1.35rem;accent-color:#1d7354;flex:none}
+#courses label:has(input:checked){opacity:.55;text-decoration:line-through}
+.modif{border-radius:2rem}
+</style>
 </body></html>
