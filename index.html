@@ -290,16 +290,16 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 .courses>div.repas-complet dd>span,.courses>div.repas-complet dd ul li>span:first-child,.courses>div.repas-complet dd>small{text-decoration:line-through;color:var(--ok);opacity:.85}
 .meal-entete,.reveillon-entete{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;background:var(--acc);padding:.3rem 5.8rem 1.1rem 1.1rem;min-height:4.6rem;border-bottom:4px solid var(--or);margin:0 0 .2rem}
 .meal-entete h3,.reveillon-entete h3{background:none!important;border:0!important;margin:0!important;padding:0!important;min-height:0!important;color:#fff;flex:1 1 auto}
-.btn-modifier-menu,.reveillon-btn-ajout{padding:.3rem .75rem;border:1px solid var(--or-clair);border-radius:2rem;background:rgba(255,255,255,.16);color:#fff;font-size:.78rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:all .2s ease}
-.btn-modifier-menu:hover,.reveillon-btn-ajout:hover{background:rgba(255,255,255,.3);transform:translateY(-1px)}
+.btn-modifier-menu,.btn-ajouter-plat,.reveillon-btn-ajout{padding:.3rem .75rem;border:1px solid var(--or-clair);border-radius:2rem;background:rgba(255,255,255,.16);color:#fff;font-size:.78rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:all .2s ease}
+.btn-modifier-menu:hover,.btn-ajouter-plat:hover,.reveillon-btn-ajout:hover{background:rgba(255,255,255,.3);transform:translateY(-1px)}
 .edition-active .btn-modifier-menu{background:var(--or);color:#2a1d02;border-color:var(--or-clair)}
 .menu-h2-wrap{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;margin-bottom:.3rem}
 .menu-h2-wrap h2{margin:0}
 .menu-status-msg{font-size:.85rem;color:var(--muted)}
-.reveillon-form-inline{display:flex;flex-wrap:wrap;gap:.35rem;flex-basis:100%;margin-top:.5rem}
-.reveillon-form-inline[hidden]{display:none}
-.reveillon-form-inline input,.reveillon-form-inline select{padding:.4rem .6rem;border:1px solid var(--line);border-radius:.6rem;background:var(--paper);color:var(--ink);font-size:.85rem;min-width:0;flex:1 1 8rem}
-.reveillon-form-inline button{padding:.4rem .8rem;border:0;border-radius:.6rem;background:var(--or);color:#2a1d02;font-size:.82rem;font-weight:700}
+.meal-form-inline,.reveillon-form-inline{display:flex;flex-wrap:wrap;gap:.35rem;flex-basis:100%;margin-top:.5rem}
+.meal-form-inline[hidden],.reveillon-form-inline[hidden]{display:none}
+.meal-form-inline input,.meal-form-inline select,.reveillon-form-inline input,.reveillon-form-inline select{padding:.4rem .6rem;border:1px solid var(--line);border-radius:.6rem;background:var(--paper);color:var(--ink);font-size:.85rem;min-width:0;flex:1 1 8rem}
+.meal-form-inline button,.reveillon-form-inline button{padding:.4rem .8rem;border:0;border-radius:.6rem;background:var(--or);color:#2a1d02;font-size:.82rem;font-weight:700;cursor:pointer}
 .statut{min-height:2rem;padding:.2rem .8rem;border:1px solid transparent;border-radius:2rem;background:var(--ko-bg);color:var(--red);font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s ease}
 .statut[data-e="1"]{background:#fef3c7;color:#b45309}
 .statut[data-e="1"]::before{content:"⏳ "}
@@ -1472,9 +1472,10 @@ $('fd').onsubmit=async e=>{
     }
 
     function attacherBoutonsRepas(){
-      var titresH3=[].slice.call(menuSection.querySelectorAll('.meal h3'));
-      titresH3.forEach(function(h3){
-        if(h3.dataset.hasModifBtn)return;
+      var repas=[].slice.call(menuSection.querySelectorAll('.meal'));
+      repas.forEach(function(meal,indexRepas){
+        var h3=meal.querySelector('h3');
+        if(!h3||h3.dataset.hasModifBtn)return;
         h3.dataset.hasModifBtn='true';
         var parent=h3.parentNode;
         var entete=parent;
@@ -1484,7 +1485,77 @@ $('fd').onsubmit=async e=>{
           parent.insertBefore(entete,h3);
           entete.appendChild(h3);
         }
-        entete.appendChild(creerBoutonMenu());
+
+        var btnAjout=document.createElement('button');
+        btnAjout.type='button';
+        btnAjout.className='btn-ajouter-plat';
+        btnAjout.textContent='+ Plat';
+
+        var formAjout=document.createElement('form');
+        formAjout.className='meal-form-inline';
+        formAjout.hidden=true;
+
+        var selCat=document.createElement('select');
+        selCat.setAttribute('aria-label','Catégorie du plat');
+        ['Plat','Entrée','Fromage','Dessert','Apéritif'].forEach(function(c){selCat.add(new Option(c,c))});
+
+        var inpPlat=document.createElement('input');
+        inpPlat.type='text';
+        inpPlat.maxLength=120;
+        inpPlat.required=true;
+        inpPlat.placeholder='Ex. Huîtres, bûche, gratin, toasts…';
+        inpPlat.setAttribute('aria-label','Nom du plat');
+
+        var inpIng=document.createElement('input');
+        inpIng.type='text';
+        inpIng.maxLength=200;
+        inpIng.placeholder='Ingrédients à acheter (ex. Baguette, Saumon, Citron - optionnel)';
+        inpIng.setAttribute('aria-label','Ingrédients à acheter');
+
+        var subPlat=document.createElement('button');
+        subPlat.type='submit';
+        subPlat.textContent='Ajouter';
+
+        formAjout.append(selCat,inpPlat,inpIng,subPlat);
+
+        btnAjout.onclick=function(){
+          formAjout.hidden=!formAjout.hidden;
+          if(!formAjout.hidden)inpPlat.focus();
+        };
+
+        formAjout.onsubmit=function(e){
+          e.preventDefault();
+          var texte=inpPlat.value.trim(),par=window.auteur?window.auteur():'';
+          if(!texte||!par)return;
+          var id='menuitem-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+          var nomRepas=h3.textContent.trim();
+          var ings=inpIng.value.trim();
+          db.doc('menu/'+id).set({
+            repas:indexRepas,
+            categorie:selCat.value,
+            texte:texte,
+            section:selCat.value==='Apéritif',
+            par:par
+          }).then(function(){
+            if(ings){
+              var listeIngs=ings.split(/[,;\n]/).map(function(s){return s.trim()}).filter(Boolean);
+              listeIngs.forEach(function(ingNom,idx){
+                var ingId='x'+Date.now().toString(36)+idx+Math.random().toString(36).slice(2,5);
+                db.doc('courses/'+ingId).set({nom:ingNom,coche:false,plat:id,par:par});
+              });
+            }
+            inpPlat.value='';
+            inpIng.value='';
+            formAjout.hidden=true;
+            window.noter&&window.noter('a ajouté à « '+nomRepas+' » : '+texte);
+          },function(){
+            var sig=document.getElementById('signature');
+            if(sig)sig.textContent='Impossible d’ajouter ce plat. Vérifiez votre connexion et réessayez.';
+          });
+        };
+
+        var btnModif=creerBoutonMenu();
+        entete.append(btnAjout,btnModif,formAjout);
       });
     }
 
@@ -1702,10 +1773,11 @@ $('fd').onsubmit=async e=>{
     creer('p'+i,p,(carte[i]||'').split(',').map(function(id){return 'c-'+id}).filter(function(id){return document.getElementById(id)}));
   });
   function ajouts(){
-    document.querySelectorAll('#menu .menu-row-added').forEach(function(row){
-      var cle=row.dataset.itemId,dd=row.querySelector('dd'),dt=row.querySelector('dt');
-      if(blocs.has(cle)||!dt.textContent||dt.textContent==='Apéritif')return;
-      creer(cle,dd,[]);
+    document.querySelectorAll('#menu .menu-row-added, #menu .courses dd, #menu .courses dd li').forEach(function(row){
+      var cle=row.dataset.itemId||row.dataset.menuRowId;
+      if(!cle||blocs.has(cle))return;
+      var target=row.querySelector('dd')||row;
+      creer(cle,target,[]);
     });
     peindre();
   }
