@@ -211,12 +211,20 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
     <p>Le menu de Noël en bord de mer, les recettes, les courses et les comptes : chacun peut proposer et modifier. Signez simplement avec votre nom.</p>
     <nav class="nav">
       <a href="#menu">Menu</a>
-      <a href="#recettes">Toasts</a>
+      <a href="#recettes">Idées apéro</a>
       <a href="#courses">Courses</a>
+      <a href="#todolist">To do</a>
       <a href="#comptes">Comptes</a>
       <a href="#historique">Journal</a>
     </nav>
-    <label>Je suis <input id="moi" type="text" maxlength="40" autocomplete="name" placeholder="Votre nom" required style="font:inherit;padding:.4rem;border-radius:6px"></label>
+    <label>Je suis
+      <select id="moi" required style="font:inherit;padding:.4rem;border-radius:6px">
+        <option value="">Choisir un prénom</option>
+      </select>
+    </label>
+    <label id="autre-groupe" hidden>Autre
+      <input id="autre-nom" type="text" maxlength="40" autocomplete="name" placeholder="Votre prénom" aria-label="Votre prénom" style="font:inherit;padding:.4rem;border-radius:6px">
+    </label>
     <p id="signature" role="status" aria-live="polite"></p>
   </div>
   <svg class="scene" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Le port de nuit : un phare, des maisons éclairées, des voiliers décorés et une grande étoile">
@@ -555,8 +563,16 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
 
   <!-- RECETTES -->
   <section class="part" id="recettes">
-    <h2>Les toasts de l'apéritif</h2>
-    <p class="intro">Les recettes et les idées se complètent en famille. Modifiez une recette ou ajoutez vos propres idées de repas ; chaque proposition est signée.</p>
+    <h2>Idées d'apéritif</h2>
+    <p class="intro">Ajoutez vos idées sans date, puis indiquez si elles sont retenues et le jour choisi. Les idées retenues apparaîtront automatiquement dans l'apéritif du menu.</p>
+    <div class="toast-ajout">
+      <form id="form-toast">
+        <label for="nouveau-toast">Nouvelle idée</label>
+        <input id="nouveau-toast" type="text" maxlength="100" placeholder="Ex. Toasts de chèvre et miel" required>
+        <button type="submit">Ajouter l'idée</button>
+      </form>
+      <p id="toast-etat" role="status" aria-live="polite"></p>
+    </div>
     <div class="recipes">
 
       <h3><svg class="ico"><use href="#etoile"/></svg>Jeudi 24, avant le dîner : la mer</h3>
@@ -804,6 +820,18 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
         <p class="tip">À l'avance : à cuire la veille, puis à réchauffer 5 minutes, car la dinde occupe le four.</p>
       </article>
     </div>
+  </section>
+
+  <section class="part" id="todolist">
+    <h2>To do list</h2>
+    <p class="intro">Les tâches sont partagées et modifiables par toute la famille. Cochez une tâche terminée : elle passera en vert.</p>
+    <form id="todo-form" class="todo-form">
+      <label for="todo-nouvelle">Ajouter une tâche</label>
+      <input id="todo-nouvelle" type="text" maxlength="120" placeholder="Ex. Préparer la table" required>
+      <button type="submit">Ajouter</button>
+    </form>
+    <p id="todo-etat" role="status" aria-live="polite"></p>
+    <ul id="todo-liste" class="todo-liste"></ul>
   </section>
 
   <!-- COURSES -->
@@ -1169,7 +1197,7 @@ $('fd').onsubmit=async e=>{
   var parties=document.querySelectorAll('section.part'),liens=document.querySelectorAll('.nav a');
   function onglet(){
     var h=location.hash.slice(1);
-    if(['menu','recettes','courses','comptes','historique'].indexOf(h)<0)h='menu';
+    if(['menu','recettes','courses','todolist','comptes','historique'].indexOf(h)<0)h='menu';
     parties.forEach(function(p){p.hidden=p.id!==h});
     liens.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false')});
   }
@@ -1192,6 +1220,10 @@ $('fd').onsubmit=async e=>{
 <script>
 (function(){
   if(!window.claude)return;
+  document.querySelectorAll('#menu .courses>div').forEach(function(row){
+    var titre=row.querySelector('dt'),liste=row.querySelector('dd ul');
+    if(titre&&liste&&titre.textContent.trim().toLowerCase()==='apéritif')liste.replaceChildren();
+  });
   document.querySelectorAll('#menu .courses dd').forEach(function(dd){
     [].slice.call(dd.childNodes).forEach(function(n){
       if(n.nodeType===3&&n.textContent.trim()){var s=document.createElement('span');n.before(s);s.appendChild(n)}
@@ -1201,6 +1233,7 @@ $('fd').onsubmit=async e=>{
     [].slice.call(e.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){var s=document.createElement('span');n.before(s);s.appendChild(n)}});
   });
   document.querySelectorAll('#menu .courses dd li').forEach(function(li){var s=document.createElement('span');while(li.firstChild)s.appendChild(li.firstChild);li.appendChild(s)});
+  document.querySelectorAll('#menu .meal .courses>div').forEach(function(row,i){row.dataset.menuBase=i;row.dataset.menuRowId='base-'+i});
   var textesMenu=[].slice.call(document.querySelectorAll('#menu .meal h3, #menu .courses dd li > span, #menu .courses dd small, #menu .courses dd > span')).concat([].slice.call(document.querySelectorAll('#menu > h2, #menu > .intro, #menu .day header .num, #menu .day header .dow, #menu .meal .when > span, #menu .courses dt')));
   var textesRecettes=[].slice.call(document.querySelectorAll('#recettes > h2, #recettes > .intro, #recettes .recipes > h3, #recettes .recipe h4, #recettes .recipe .meta, #recettes .recipe .cols li, #recettes .recipe .tip'));
   var textesCourses=[].slice.call(document.querySelectorAll('#shop section h3'));
@@ -1286,16 +1319,27 @@ $('fd').onsubmit=async e=>{
 <script>
 (function(){
   var choix=document.getElementById('moi'),base=null;
-  try{choix.value=localStorage.getItem('moi-noel')||''}catch(e){}
-  choix.onchange=function(){try{localStorage.setItem('moi-noel',choix.value)}catch(e){}};
+  var autre=document.getElementById('autre-nom'),groupeAutre=document.getElementById('autre-groupe');
+  var noms=['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'];
+  noms.forEach(function(n){choix.add(new Option(n,n))});
+  choix.add(new Option('Autre…','autre'));
+  function nomActuel(){return choix.value==='autre'?autre.value.trim():choix.value.trim()}
+  function memoriser(){try{localStorage.setItem('moi-noel',nomActuel())}catch(e){}}
+  try{
+    var enregistre=localStorage.getItem('moi-noel')||'';
+    if(noms.indexOf(enregistre)>=0)choix.value=enregistre;
+    else if(enregistre){choix.value='autre';autre.value=enregistre;groupeAutre.hidden=false}
+  }catch(e){}
+  choix.onchange=function(){groupeAutre.hidden=choix.value!=='autre';if(choix.value==='autre')autre.focus();else memoriser()};
+  autre.oninput=memoriser;
   window.auteur=function(){
-    var nom=choix.value.trim();
-    document.getElementById('signature').textContent=nom?'':'Indiquez votre nom avant de modifier le menu ou les courses.';
-    if(!nom)choix.focus();
+    var nom=nomActuel();
+    document.getElementById('signature').textContent=nom?'':'Choisissez votre prénom avant de modifier le menu ou les courses.';
+    if(!nom)(choix.value==='autre'?autre:choix).focus();
     return nom;
   };
   window.noter=function(quoi){
-    if(base)base.doc('journal/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set({qui:choix.value.trim()||'Quelqu’un',quoi:quoi,cree:Date.now()}).catch(function(){});
+    if(base)base.doc('journal/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set({qui:nomActuel()||'Quelqu’un',quoi:quoi,cree:Date.now()}).catch(function(){});
   };
   if(window.claude)window.claude.use('db').then(function(db){
     if(!db)return;
@@ -1428,7 +1472,7 @@ body{background:var(--bg);padding-bottom:calc(5rem + env(safe-area-inset-bottom,
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:nowrap;gap:0;margin:0;background:var(--paper);border-top:1px solid var(--line);padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom,0px))}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.1rem;border:0;border-radius:12px;padding:.35rem 0;font-size:.72rem;font-weight:700;color:var(--muted);text-decoration:none}
 .nav a::before{font-size:1.3rem;line-height:1.2}
-.nav a[href="#menu"]::before{content:"🍽️"}.nav a[href="#recettes"]::before{content:"🥂"}.nav a[href="#courses"]::before{content:"🛒"}.nav a[href="#comptes"]::before{content:"💶"}.nav a[href="#historique"]::before{content:"🕘"}
+.nav a[href="#menu"]::before{content:"🍽️"}.nav a[href="#recettes"]::before{content:"🥂"}.nav a[href="#courses"]::before{content:"🛒"}.nav a[href="#todolist"]::before{content:"✅"}.nav a[href="#comptes"]::before{content:"💶"}.nav a[href="#historique"]::before{content:"🕘"}
 .nav a[aria-current=page]{background:rgba(29,115,84,.14);color:var(--ink)}
 .part>h2{font-size:1.5rem}
 .meal,.meal.fete,.recipe,#comptes .bloc,#courses section,#plus{background:var(--paper);border:0;border-radius:18px;box-shadow:var(--ombre);padding:1.15rem}
@@ -1545,41 +1589,6 @@ body{background-image:radial-gradient(rgba(212,175,55,.18) 1px,transparent 1px);
   [[1,'Réveillon'],[2,'Noël']].forEach(function(x){
     var j=jours[x[0]];if(!j)return;j.classList.add('fete');
     var t=document.createElement('span');t.className='tag';t.textContent=x[1];var e=j.querySelector('header');if(e)e.appendChild(t);
-  });
-  var blocs=[].map.call(document.querySelectorAll('#menu .meal'),function(m,i){
-    var z=document.createElement('div');z.className='idees';
-    z.innerHTML='<ul></ul><details><summary>＋ Ajouter une idée à ce repas</summary><form><input type="text" maxlength="60" aria-label="Votre idée" placeholder="Apéritif, dessert…"><label><input type="checkbox"> L’ajouter aussi aux courses</label><button disabled>Ajouter</button></form></details>';
-    m.appendChild(z);return z;
-  });
-  window.claude.use('db').then(function(db){
-    if(!db)return;
-    function cle(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
-    blocs.forEach(function(z,i){
-      var f=z.querySelector('form'),champ=f.querySelector('input[type=text]'),aux=f.querySelector('input[type=checkbox]');
-      f.querySelector('button').disabled=false;
-      f.onsubmit=function(e){
-        e.preventDefault();var t=champ.value.trim(),par=window.auteur?window.auteur():'';if(!t||!par)return;var courses=aux.checked;
-        var lot=db.batch();lot.set(db.doc('menu/idee-'+cle()),{idee:t,repas:i,par:par});
-        if(courses)lot.set(db.doc('courses/x'+cle()),{nom:t,coche:false,par:par});
-        lot.commit().then(function(){noter('a proposé : '+t);champ.value=''},function(){document.getElementById('signature').textContent='Impossible d’enregistrer la proposition. Réessayez.'});
-      };
-    });
-    db.collection('menu').onSnapshot(function(s){
-      blocs.forEach(function(z){z.querySelector('ul').textContent=''});
-      s.docs.forEach(function(d){
-        var x=d.data();if(!x.idee||!blocs[x.repas])return;
-        var li=document.createElement('li'),b=document.createElement('button'),modifier=document.createElement('button'),edition=document.createElement('form'),champ=document.createElement('input'),sauver=document.createElement('button'),annuler=document.createElement('button');
-        var texte=document.createElement('span'),par=document.createElement('small');texte.textContent='💡 '+x.idee;par.className='propose';par.textContent=x.par?'proposé par '+x.par:'';texte.appendChild(par);
-        modifier.type='button';modifier.className='editer';modifier.textContent='Modifier';
-        edition.hidden=true;champ.type='text';champ.maxLength=60;champ.required=true;champ.value=x.idee;champ.setAttribute('aria-label','Idée');sauver.type='submit';sauver.textContent='Enregistrer';annuler.type='button';annuler.textContent='Annuler';edition.append(champ,sauver,annuler);
-        modifier.onclick=function(){edition.hidden=!edition.hidden;if(!edition.hidden)champ.focus()};
-        annuler.onclick=function(){edition.hidden=true};
-        edition.onsubmit=function(e){e.preventDefault();var auteur=window.auteur?window.auteur():'',nouvelle=champ.value.trim();if(!auteur||!nouvelle)return;db.doc('menu/'+d.id).update({idee:nouvelle,par:auteur}).then(function(){noter('a modifié une idée : '+nouvelle)},function(){document.getElementById('signature').textContent='Impossible d’enregistrer la proposition. Réessayez.'})};
-        li.append(texte,modifier,b,edition);b.type='button';b.textContent='Supprimer';
-        b.onclick=function(){if(b.dataset.sur){if(!(window.auteur&&window.auteur()))return;db.doc('menu/'+d.id).delete().then(function(){noter('a supprimé l’idée : '+x.idee)},function(){document.getElementById('signature').textContent='Impossible de supprimer cette idée. Réessayez.'});return}b.dataset.sur=1;b.textContent='Confirmer ?'};
-        blocs[x.repas].querySelector('ul').appendChild(li);
-      });
-    },function(){});
   });
 })();
 </script>
@@ -1750,7 +1759,9 @@ body{background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.55}
 .day>header .num{font-size:2rem}
 .day>header .dow{font-family:var(--body);font-size:.95rem;font-style:normal;font-weight:700}
 .tag{margin-left:auto;background:#eddfb8;color:#304c40!important;font-size:.68rem}
-.meals{gap:.85rem}
+.meals{grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.meal.wide{grid-column:auto}
+.meals>.meal:only-child{grid-column:1/-1}
 .meal,.meal.fete{display:grid;grid-template-columns:6.25rem minmax(0,1fr);gap:.8rem;align-items:start;overflow:visible;padding:.9rem;background:var(--paper);border:1px solid var(--line);border-radius:.8rem;box-shadow:0 2px 8px #203b3808}
 .meal.fete{border-top:3px solid var(--brass)}
 .meal>.pic,.meal>.pics{grid-column:1;grid-row:1}
@@ -1761,6 +1772,11 @@ body{background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.55}
 .meal>.idees{grid-column:1/-1;grid-row:auto}
 .meal h3,.meal.fete h3{margin:0;padding:.25rem 0 .65rem;color:var(--night);font:600 1.35rem/1.2 var(--titre);letter-spacing:0}
 .meal .courses>div{grid-template-columns:6rem minmax(0,1fr);gap:.6rem;padding:.7rem .8rem;border-top:1px solid var(--line)}
+.meal .courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.meal .courses>div{display:block;padding:.55rem;border:1px solid var(--line);border-radius:.5rem;background:#fff}
+.meal .courses>div:has(dd ul){grid-column:1/-1}
+.meal .courses>div:has(dd ul) dd ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.meal .courses>div:has(dd ul) dd ul li{min-width:0}
 .meal.fete .courses>div{border-color:var(--line)}
 .courses dt,.meal.fete .courses dt{padding-top:.12rem;color:#927239;font-size:.67rem}
 .courses dd,.courses dd ul{font:500 .96rem/1.5 var(--body)}
@@ -1843,9 +1859,14 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
   .onglets{gap:.35rem;margin:.65rem 0 .85rem}
   .onglets button{min-height:2.45rem;padding:.35rem .2rem;font-size:.78rem}
   .day>header{margin-bottom:.7rem}
+  .meals{grid-template-columns:1fr}
+  .meal.wide{grid-column:auto}
+  .meals>.meal:only-child{grid-column:1}
   .meal,.meal.fete{grid-template-columns:4.25rem minmax(0,1fr);gap:.55rem;padding:.65rem}
   .meal>.pics{gap:.35rem}
   .meal .courses>div{grid-template-columns:1fr;gap:.25rem;padding:.65rem}
+  .meal .courses{grid-template-columns:1fr}
+  .meal .courses>div:has(dd ul) dd ul{grid-template-columns:1fr}
   #shop{grid-template-columns:1fr;gap:.6rem}
   #recettes .recipes{grid-template-columns:1fr}
   #recettes .recipes>h3{grid-column:1}
@@ -1864,4 +1885,488 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
+<style>
+#recettes .recipes>h3{display:none}
+#recettes .recipes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.toast-ajout{margin:1rem 0 1.25rem;padding:1rem 1.1rem;border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:.7rem;background:var(--paper)}
+.toast-ajout form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem .7rem;align-items:end}
+.toast-ajout label{grid-column:1/-1;font-weight:700;color:var(--night)}
+.toast-ajout input,.toast-ajout button,.toast-selection select,.toast-edit-form input,.menu-ajout input,.menu-ajout select,.menu-row-edit input,.menu-ajout button,.menu-row-control button,.toast-action{min-width:0;padding:.55rem .7rem;border:1px solid var(--line);border-radius:.45rem;background:var(--paper);color:var(--ink);font:inherit}
+.toast-ajout input,.toast-edit-form input,.menu-ajout input,.menu-row-edit input{width:100%;box-sizing:border-box}
+.toast-ajout button,.toast-action.primary,.menu-ajout button{border-color:var(--night);background:var(--night);color:#fff;font-weight:700;cursor:pointer}
+#toast-etat{min-height:1.2em;margin:.4rem 0 0;color:var(--muted);font-size:.84rem}
+.toast-selection{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .55rem;padding:.7rem .85rem;border-bottom:1px solid var(--line);background:var(--paper);font-size:.88rem}
+.toast-selection label{display:flex;align-items:center;gap:.35rem;font-weight:700}
+.toast-selection input{width:1.1rem;height:1.1rem;accent-color:var(--sea)}
+.toast-selection select{flex:1 1 8rem;padding:.35rem .5rem;font-size:.84rem}
+.toast-selection .propose{flex-basis:100%}
+.toast-edit-actions{display:flex;flex-wrap:wrap;gap:.4rem;padding:.2rem .85rem .75rem}
+.toast-action{display:none;padding:.35rem .6rem;font-size:.8rem;cursor:pointer}
+#recettes.edition-active .toast-action{display:inline-flex}
+.toast-edit-form{display:none;flex-basis:100%;gap:.4rem}
+.toast-edit-form:not([hidden]){display:flex}
+.toast-action[hidden]{display:none!important}
+.toast-new .toast-edit-actions{padding-top:.6rem}
+.menu-ajout{display:none;grid-column:1/-1;flex-wrap:wrap;gap:.45rem;margin-top:.7rem;padding:.7rem;border:1px dashed var(--line);border-radius:.55rem;background:var(--paper)}
+#menu.edition-active .menu-ajout{display:flex}
+.menu-ajout select{flex:0 1 8rem}
+.menu-ajout input{flex:1 1 12rem}
+.menu-ajout button{flex:0 0 auto}
+.menu-ajout .menu-hint{flex:1 0 100%;color:var(--muted);font-size:.82rem}
+.menu-row-added{display:block!important;grid-column:1/-1}
+.menu-row-added dd{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.menu-row-added .propose{flex-basis:100%}
+.menu-row-control{display:none;gap:.35rem;margin-top:.35rem}
+#menu.edition-active .menu-row-control{display:flex}
+.menu-row-control button{padding:.3rem .55rem;font-size:.78rem;cursor:pointer}
+.menu-row-control button[hidden]{display:none}
+.menu-row-control .menu-delete{color:var(--buoy)}
+.menu-row-edit{display:flex;flex-wrap:wrap;gap:.4rem;flex-basis:100%}
+.menu-row-edit[hidden]{display:none}
+.menu-row-edit input{flex:1 1 10rem}
+.menu-item-added[hidden],.menu-base-row[hidden]{display:none!important}
+@media(max-width:700px){
+  #recettes .recipes{grid-template-columns:1fr}
+  .toast-ajout form{grid-template-columns:1fr}
+  .toast-ajout label{grid-column:auto}
+  .toast-ajout button{min-height:2.6rem}
+}
+</style>
+<style>
+:root{--bg:#e8efed;--paper:#fffdf7;--ink:#183238;--muted:#506a6c;--line:#bfd0cb;--sea:#126c79;--brass:#ad7825;--night:#123d3b;--night-2:#1d5b54;--buoy:#a42935}
+body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),radial-gradient(ellipse at 95% 35%,#d7e7db 0,transparent 35rem),#e8efed}
+.wrap{max-width:76rem}
+.part{--section:#176d70;--section-bg:#f3f8f5;margin:1.15rem auto;padding:1.25rem 1.4rem 1.45rem;border:1px solid var(--line);border-top:6px solid var(--section);border-radius:1rem;background:var(--section-bg);box-shadow:0 7px 22px #143d3920}
+#menu{--section:#16716d;--section-bg:#dcece6}
+#recettes{--section:#a62d37;--section-bg:#f6e5dc}
+#courses{--section:#187284;--section-bg:#dcebed}
+#todolist{--section:#287346;--section-bg:#dfeedd}
+#comptes{--section:#a97721;--section-bg:#f4e9cf}
+#historique{--section:#596b83;--section-bg:#e4e8ef}
+.part>h2{display:flex;align-items:center;gap:.65rem;margin:0 0 .65rem;padding:0 0 .65rem;border-bottom:1px solid color-mix(in srgb,var(--section) 35%,transparent);color:var(--section);font-size:clamp(1.7rem,3vw,2.4rem)}
+#menu>h2::before{content:"🌊"}#recettes>h2::before{content:"🥂"}#courses>h2::before{content:"⚓"}#todolist>h2::before{content:"✅"}#comptes>h2::before{content:"🎁"}#historique>h2::before{content:"🕰️"}
+.part>.intro{max-width:56rem;color:var(--muted)}
+.nav{border-color:#aebfba;box-shadow:0 5px 16px #143d391b}
+.nav a[aria-current=page]{background:#d7e8e2;color:#123d3b;box-shadow:inset 0 -3px 0 var(--brass)}
+.meal,.meal.fete{border-color:#b9ccc5;box-shadow:0 4px 13px #163c3613}
+.meal{border-top:3px solid #27817d!important}
+.meal.fete{border-top:4px solid #a62d37!important}
+.day>header{box-shadow:0 4px 12px #163c3620}
+#recettes .recipe{border-color:#d6c6ab;border-top:4px solid #a62d37}
+.toast-ajout{background:#fffaf0;border-color:#dfc795}
+.toast-selection{background:#f4f8f3}
+#courses .hyp{background:#e5f1f1;border-left-color:#187284}
+.todo-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem .75rem;align-items:end;margin:1rem 0;padding:1rem;border:1px solid #a7c7ae;border-left:5px solid #287346;border-radius:.75rem;background:#d3e8d2}
+.todo-form label{grid-column:1/-1;color:#174e32;font-weight:800}
+.todo-form input,.todo-edit input{min-width:0;padding:.65rem .75rem;border:1px solid #a9c2b4;border-radius:.5rem;background:#fff;color:var(--ink);font:inherit}
+.todo-form button,.todo-edit button{padding:.65rem .9rem;border:0;border-radius:.5rem;background:#1f6b42;color:#fff;font:700 .9rem var(--body);cursor:pointer}
+#todo-etat{min-height:1.3rem;margin:.25rem 0;color:var(--muted);font-size:.88rem}
+.todo-liste{display:grid;gap:.6rem;list-style:none;margin:0;padding:0}
+.todo-row{display:grid;grid-template-columns:1.35rem minmax(0,1fr) auto;align-items:start;gap:.45rem .7rem;padding:.85rem 1rem;border:1px solid #c5d4cb;border-left:5px solid #b27b27;border-radius:.7rem;background:#fffdf7;box-shadow:0 2px 7px #1832380d}
+.todo-row>input{width:1.2rem;height:1.2rem;margin:.12rem 0 0;accent-color:#218149}
+.todo-texte{font-weight:700}
+.todo-row .propose{grid-column:2/-1}
+.todo-actions{display:flex;gap:.35rem}
+.todo-action{padding:.35rem .55rem;border:1px solid #bdcbc4;border-radius:.4rem;background:#fff;color:var(--night);font:600 .78rem var(--body);cursor:pointer}
+.todo-delete{color:#92232e}
+.todo-edit{grid-column:2/-1;display:flex;gap:.45rem}
+.todo-edit[hidden]{display:none}
+.todo-edit input{flex:1}
+.todo-row.terminee{border-color:#77b18a;border-left-color:#218149;background:#dff0e3;color:#174d31}
+.todo-row.terminee .todo-texte{text-decoration:line-through;text-decoration-thickness:1px}
+.todo-vide{padding:1rem;border:1px dashed #84a889;border-radius:.65rem;background:#eaf3e5;color:#465d4a;text-align:center}
+@media(max-width:700px){
+  .part{margin:.75rem auto;padding:1rem .85rem 1.15rem;border-radius:.75rem}
+  .nav a{font-size:.62rem}
+  .todo-form{grid-template-columns:1fr}
+  .todo-form label{grid-column:auto}
+  .todo-form button{min-height:2.7rem}
+  .todo-row{grid-template-columns:1.3rem minmax(0,1fr);padding:.75rem}
+  .todo-actions,.todo-row .propose,.todo-edit{grid-column:2}
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#101b1b;--paper:#1b2926;--ink:#ecf3ef;--muted:#afc0bb;--line:#3a514b;--sea:#7bc5c7;--brass:#e1c47b;--night:#183c38;--night-2:#25564d;--buoy:#ef9ca2}
+  body{background:radial-gradient(ellipse at 4% 5%,#1d3d42 0,transparent 30rem),radial-gradient(ellipse at 95% 35%,#203b2e 0,transparent 35rem),var(--bg)}
+  .part{--section-bg:#192824;border-color:#344b43}
+  #menu{--section-bg:#182b28}#recettes{--section-bg:#2b2220}#courses{--section-bg:#19292d}#todolist{--section-bg:#1c2b20}#comptes{--section-bg:#2b281d}#historique{--section-bg:#202531}
+  .nav{background:rgba(27,41,38,.96);border-color:#40564f}
+  .nav a[aria-current=page]{background:#28443c;color:#fff}
+  .meal,.meal.fete,.todo-row{background:var(--paper);color:var(--ink)}
+  .todo-form{background:#20382b;border-color:#456a50}
+  .todo-form label{color:#d3ebd7}
+  .todo-form input,.todo-edit input{background:#17231f;color:var(--ink);border-color:#496456}
+  .todo-row.terminee{background:#1d4930;border-color:#397e4c;color:#e3f3e5}
+  .todo-vide{background:#1c2b20;color:#b6cbb7}
+  .todo-action{background:#22352f;color:var(--ink);border-color:var(--line)}
+  .toast-ajout,.toast-selection{background:var(--paper)}
+  #courses .hyp{background:#1c3032}
+}
+</style>
+<script>
+(function(){
+  if(!window.claude||!window.claude.use)return;
+  var status=document.getElementById('toast-etat'),menuStatus=document.querySelector('#menu .edition-tools [role=status]');
+  function message(el,text){if(el)el.textContent=text}
+  function erreur(texte){message(status,texte);var signature=document.getElementById('signature');if(signature)signature.textContent=texte}
+  function cle(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+  function bouton(texte,classe,action){
+    var b=document.createElement('button');b.type='button';b.className=classe;b.textContent=texte;b.onclick=action;return b;
+  }
+  function attribution(el,par){el.textContent=par?'proposé par '+par:''}
+  window.claude.use('db').then(function(db){
+    if(!db)return;
+    var jours=[].slice.call(document.querySelectorAll('#menu .day'));
+    var repas=[].slice.call(document.querySelectorAll('#menu .meal'));
+    var lignesMenu=[].slice.call(document.querySelectorAll('#menu .meal .courses>div'));
+    var recettes=[].slice.call(document.querySelectorAll('#recettes .recipe'));
+    var idees=new Map(),lignesAjoutees=new Map(),etatToast={};
+    var jourNoms=['23','24','25','26'];
+
+    function jourPour(valeur){
+      var index=jourNoms.indexOf(String(valeur));
+      return index<0?null:jours[index];
+    }
+    function ligneApero(valeur){
+      var jour=jourPour(valeur);if(!jour)return null;
+      var cible=jour.querySelector('.meal')||jour.querySelector('article');
+      if(!cible)return null;
+      var dl=cible.querySelector('dl.courses');
+      if(!dl){dl=document.createElement('dl');dl.className='courses';cible.appendChild(dl)}
+      var row=[].slice.call(dl.children).find(function(item){var dt=item.querySelector('dt');return !item.hidden&&dt&&dt.textContent.trim().toLowerCase()==='apéritif'});
+      if(!row){
+        row=document.createElement('div');row.className='menu-item-added';
+        row.dataset.menuRowId='apero-'+valeur;
+        var dt=document.createElement('dt'),dd=document.createElement('dd'),ul=document.createElement('ul'),author=document.createElement('small');
+        dt.className='label';dt.textContent='Apéritif';author.className='propose position-author';dd.append(ul,author);row.append(dt,dd);dl.appendChild(row);
+        var index=repas.indexOf(cible),controls=document.createElement('div');controls.className='menu-row-control';
+        var up=bouton('Monter','',function(){deplacerLigne(index,row.dataset.menuRowId,-1)});up.setAttribute('aria-label','Monter cette ligne');
+        var down=bouton('Descendre','',function(){deplacerLigne(index,row.dataset.menuRowId,1)});down.setAttribute('aria-label','Descendre cette ligne');
+        controls.append(up,down);dd.appendChild(controls);
+      }
+      var dd=row.querySelector('dd');
+      var ul=dd.querySelector('ul');
+      if(!ul){ul=document.createElement('ul');dd.insertBefore(ul,dd.firstChild)}
+      return ul;
+    }
+    function lignesRepas(index){
+      var dl=repas[index]&&repas[index].querySelector('dl.courses');
+      return dl?[].slice.call(dl.children).filter(function(row){return row.dataset.menuRowId&&!row.hidden}):[];
+    }
+    function idsLignes(index){return lignesRepas(index).map(function(row){return row.dataset.menuRowId})}
+    function ordrePour(index,docs){
+      var order=docs.get('menuorder-'+index),ids=idsLignes(index);
+      if(!order||!Array.isArray(order.ordre))return ids;
+      return order.ordre.filter(function(id){return ids.indexOf(id)>=0}).concat(ids.filter(function(id){return order.ordre.indexOf(id)<0}));
+    }
+    function positionner(index,docs){
+      var orderDoc=docs.get('menuorder-'+index),ordre=ordrePour(index,docs),dl=repas[index]&&repas[index].querySelector('dl.courses');
+      if(!dl)return;
+      dl.querySelectorAll('.position-author').forEach(function(marker){attribution(marker,'')});
+      ordre.forEach(function(id){
+        var row=[].slice.call(dl.children).find(function(item){return item.dataset.menuRowId===id});
+        if(row)dl.appendChild(row);
+      });
+      if(orderDoc&&orderDoc.modifie){
+        var modified=[].slice.call(dl.children).find(function(row){return row.dataset.menuRowId===orderDoc.modifie});
+        var marker=modified&&modified.querySelector('.position-author');
+        if(marker)attribution(marker,orderDoc.par);
+      }
+      updatePositionSelect(index);
+    }
+    function updatePositionSelect(index){
+      var form=repas[index]&&repas[index].querySelector('.menu-ajout'),select=form&&form.querySelector('[name=position]');
+      if(!select)return;
+      var selected=select.value;
+      select.replaceChildren(new Option('Tout en bas','bottom'),new Option('Tout en haut','top'));
+      lignesRepas(index).forEach(function(row){
+        var label=row.querySelector('dt').textContent.trim(),copy=row.querySelector('dd').cloneNode(true);
+        copy.querySelectorAll('.menu-row-control,.menu-row-edit,.propose,.statut,.charge').forEach(function(el){el.remove()});
+        var description=copy.innerText.trim().replace(/\s+/g,' ').slice(0,45);
+        select.add(new Option('Après : '+label+(description?' — '+description:''),'after:'+row.dataset.menuRowId));
+      });
+      if([].some.call(select.options,function(o){return o.value===selected}))select.value=selected;
+      else select.value='bottom';
+    }
+    function insererDansOrdre(ordre,id,position){
+      var liste=ordre.filter(function(item){return item!==id}),index=liste.length;
+      if(position==='top')index=0;
+      else if(position.indexOf('after:')===0){
+        var apres=liste.indexOf(position.slice(6));if(apres>=0)index=apres+1;
+      }
+      liste.splice(index,0,id);return liste;
+    }
+    function sauverOrdre(index,ordre,id,par){
+      var batch=db.batch();
+      batch.set(db.doc('menu/menuorder-'+index),{ordre:ordre,modifie:id,par:par},{merge:true});
+      if(id.indexOf('base-')===0)batch.set(db.doc('menu/menuitem-'+id),{par:par},{merge:true});
+      else if(id.indexOf('menuitem-')===0)batch.set(db.doc('menu/'+id),{par:par},{merge:true});
+      return batch.commit();
+    }
+    function deplacerLigne(index,id,direction){
+      var par=window.auteur?window.auteur():'';if(!par)return;
+      var ordre=idsLignes(index),position=ordre.indexOf(id),cible=position+direction;
+      if(position<0||cible<0||cible>=ordre.length)return;
+      var tmp=ordre[position];ordre[position]=ordre[cible];ordre[cible]=tmp;
+      sauverOrdre(index,ordre,id,par).then(function(){message(menuStatus,'Position enregistrée.')},function(){erreur('Impossible de modifier la position. Réessayez.')});
+    }
+    function titreIdee(id,data){
+      if(id.indexOf('toast-')===0){
+        var r=recettes[Number(id.slice(6))],h=r&&r.querySelector('h4');
+        return h?h.textContent.trim():'Idée apéritif';
+      }
+      return String(data.idee||'').trim();
+    }
+    function rendreAperitifs(docs){
+      document.querySelectorAll('#menu li[data-toast-id]').forEach(function(li){li.remove()});
+      docs.forEach(function(doc,id){
+        if(!doc.retenu||!doc.jour||doc.supprime)return;
+        var ul=ligneApero(doc.jour);if(!ul)return;
+        var li=document.createElement('li'),nom=document.createElement('span'),par=document.createElement('small');
+        li.dataset.toastId=id;nom.textContent='🥂 '+titreIdee(id,doc);par.className='propose';attribution(par,doc.par);
+        li.append(nom,par);ul.appendChild(li);
+      });
+    }
+    function enregistrerToast(id,patch){
+      var par=window.auteur?window.auteur():'';if(!par)return Promise.resolve(false);
+      patch.par=par;
+      return db.doc('menu/'+id).set(patch,{merge:true}).then(function(){
+        message(status,'Enregistré.');window.noter&&window.noter('a modifié une idée apéritive');
+        return true;
+      },function(){erreur('Impossible d’enregistrer cette idée. Vérifiez votre connexion et réessayez.');return false});
+    }
+    function controlesToast(article,id,doc){
+      if(article.dataset.toastControls){
+        var existing=article.querySelector('.toast-selection'),existingCheck=existing&&existing.querySelector('input'),existingSelect=existing&&existing.querySelector('select');
+        var existingInput=article.querySelector('.toast-edit-form input');
+        if(existingCheck&&existingSelect&&existingInput){
+          existingCheck.checked=!!doc.retenu;
+          existingSelect.value=jourNoms.indexOf(String(doc.jour))>=0?String(doc.jour):'';
+          attribution(existing.querySelector('.propose'),doc.par);
+          if(document.activeElement!==existingInput)existingInput.value=titreIdee(id,doc);
+          return;
+        }
+        article.dataset.toastControls='';
+      }
+      article.dataset.toastControls='true';
+      var ancien=article.querySelector('.toast-selection');
+      if(ancien)ancien.remove();
+      var actions=article.querySelector('.toast-edit-actions');
+      if(actions)actions.remove();
+      var selection=document.createElement('div');selection.className='toast-selection';
+      var label=document.createElement('label'),check=document.createElement('input'),select=document.createElement('select'),author=document.createElement('small');
+      check.type='checkbox';check.checked=!!doc.retenu;
+      label.append(check,document.createTextNode(' Retenue'));
+      select.setAttribute('aria-label','Jour de l’apéritif');
+      select.add(new Option('Choisir un jour',''));
+      jourNoms.forEach(function(j){select.add(new Option(j+' décembre',j))});
+      select.value=jourNoms.indexOf(String(doc.jour))>=0?String(doc.jour):'';
+      author.className='propose';attribution(author,doc.par);
+      selection.append(label,select,author);
+      var boutons=document.createElement('div');boutons.className='toast-edit-actions';
+      var edit=bouton('Modifier','toast-action',function(){form.hidden=!form.hidden;if(!form.hidden)champ.focus()});
+      if(id.indexOf('toast-')===0)edit.hidden=true;
+      var remove=bouton('Supprimer','toast-action',function(){
+        if(remove.dataset.confirm!=='oui'){remove.dataset.confirm='oui';remove.textContent='Confirmer ?';return}
+        enregistrerToast(id,{supprime:true,retenu:false}).then(function(ok){if(ok)article.hidden=true});
+      });
+      var form=document.createElement('form');form.className='toast-edit-form';form.hidden=true;
+      var champ=document.createElement('input');champ.type='text';champ.maxLength=100;champ.required=true;champ.value=titreIdee(id,doc);champ.setAttribute('aria-label','Modifier l’idée');
+      var save=document.createElement('button');save.type='submit';save.className='toast-action primary';save.textContent='Enregistrer';
+      form.append(champ,save);form.onsubmit=function(e){
+        e.preventDefault();var text=champ.value.trim();if(!text)return;
+        var par=window.auteur?window.auteur():'';if(!par)return;
+        var change=id.indexOf('toast-')===0?{titre:text,par:par}:{idee:text,par:par};
+        db.doc('menu/'+id).set(change,{merge:true}).then(function(){article.querySelector('h4').textContent=text;form.hidden=true;message(status,'Enregistré.');window.noter&&window.noter('a modifié une idée apéritive')},function(){erreur('Impossible d’enregistrer cette idée. Réessayez.')});
+      };
+      boutons.append(edit,remove,form);
+      article.querySelector('h4').insertAdjacentElement('afterend',selection);
+      selection.insertAdjacentElement('afterend',boutons);
+      function saveState(){
+        var checked=check.checked,jour=select.value;
+        if(checked&&!jour){check.checked=false;message(status,'Choisissez le jour pour retenir cette idée.');select.focus();return}
+        enregistrerToast(id,{retenu:checked,jour:jour}).then(function(ok){if(!ok)check.checked=!checked});
+      }
+      check.onchange=saveState;select.onchange=saveState;
+    }
+    recettes.forEach(function(article,i){
+      var id='toast-'+i,actions=document.createElement('div');
+      article.dataset.toastId=id;
+      actions.className='toast-edit-actions';
+      actions.appendChild(bouton('Supprimer','toast-action',function(e){
+        var b=e.currentTarget;
+        if(b.dataset.confirm!=='oui'){b.dataset.confirm='oui';b.textContent='Confirmer ?';return}
+        enregistrerToast(id,{supprime:true,retenu:false}).then(function(ok){if(ok)article.hidden=true});
+      }));
+      article.appendChild(actions);
+      controlesToast(article,id,{});
+    });
+
+    var formAjout=document.getElementById('form-toast'),champAjout=document.getElementById('nouveau-toast');
+    formAjout.onsubmit=function(e){
+      e.preventDefault();var texte=champAjout.value.trim(),par=window.auteur?window.auteur():'';if(!texte||!par)return;
+      var id='idee-'+cle();
+      db.doc('menu/'+id).set({idee:texte,retenu:false,jour:'',par:par}).then(function(){
+        champAjout.value='';message(status,'Idée ajoutée.');window.noter&&window.noter('a ajouté une idée apéritive : '+texte);
+      },function(){erreur('Impossible d’ajouter cette idée. Vérifiez votre connexion et réessayez.')});
+    };
+
+    var todoForm=document.getElementById('todo-form'),todoInput=document.getElementById('todo-nouvelle'),todoList=document.getElementById('todo-liste'),todoStatus=document.getElementById('todo-etat'),todoRows=new Map();
+    function todoErreur(texte){message(todoStatus,texte);var signature=document.getElementById('signature');if(signature)signature.textContent=texte}
+    function creerTache(id,data){
+      var li=document.createElement('li');li.className='todo-row';
+      var check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label','Marquer la tâche comme terminée');
+      var texte=document.createElement('span');texte.className='todo-texte';
+      var auteur=document.createElement('small');auteur.className='propose';
+      var modifier=bouton('Modifier','todo-action',function(){form.hidden=!form.hidden;if(!form.hidden){input.value=texte.textContent;input.focus()}});
+      var supprimer=bouton('Supprimer','todo-action todo-delete',function(){
+        if(supprimer.dataset.confirm!=='oui'){supprimer.dataset.confirm='oui';supprimer.textContent='Confirmer ?';return}
+        var par=window.auteur?window.auteur():'';if(!par)return;
+        db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé la tâche : '+texte.textContent)},function(){todoErreur('Impossible de supprimer cette tâche. Réessayez.')});
+      });
+      var actions=document.createElement('div');actions.className='todo-actions';actions.append(modifier,supprimer);
+      var form=document.createElement('form');form.className='todo-edit';form.hidden=true;
+      var input=document.createElement('input');input.type='text';input.maxLength=120;input.required=true;input.setAttribute('aria-label','Modifier la tâche');
+      var sauver=document.createElement('button');sauver.type='submit';sauver.textContent='Enregistrer';form.append(input,sauver);
+      form.onsubmit=function(e){
+        e.preventDefault();var nouvelle=input.value.trim(),par=window.auteur?window.auteur():'';if(!nouvelle||!par)return;
+        if(nouvelle===texte.textContent){form.hidden=true;return}
+        db.doc('menu/'+id).set({texte:nouvelle,par:par},{merge:true}).then(function(){texte.textContent=nouvelle;form.hidden=true;window.noter&&window.noter('a modifié la tâche : '+nouvelle)},function(){todoErreur('Impossible de modifier cette tâche. Réessayez.')});
+      };
+      check.onchange=function(){
+        var done=check.checked,par=window.auteur?window.auteur():'';if(!par){check.checked=!done;return}
+        db.doc('menu/'+id).set({done:done,par:par},{merge:true}).then(function(){window.noter&&window.noter((done?'a terminé : ':'a rouvert : ')+texte.textContent)},function(){check.checked=!done;todoErreur('Impossible de modifier l’état de cette tâche. Réessayez.')});
+      };
+      li.append(check,texte,auteur,actions,form);
+      return {li:li,check:check,texte:texte,auteur:auteur,input:input,form:form};
+    }
+    todoForm.onsubmit=function(e){
+      e.preventDefault();var texte=todoInput.value.trim(),par=window.auteur?window.auteur():'';if(!texte||!par)return;
+      db.doc('menu/todo-'+cle()).set({texte:texte,done:false,cree:Date.now(),par:par}).then(function(){todoInput.value='';message(todoStatus,'Tâche ajoutée.');window.noter&&window.noter('a ajouté une tâche : '+texte)},function(){todoErreur('Impossible d’ajouter cette tâche. Vérifiez votre connexion et réessayez.')});
+    };
+    db.collection('menu').onSnapshot(function(snapshot){
+      var actifs=new Set(),docs=snapshot.docs.map(function(d){return {id:d.id,data:d.data()}}).filter(function(x){return x.id.indexOf('todo-')===0&&x.data.texte&&!x.data.supprime}).sort(function(a,b){return (a.data.cree||0)-(b.data.cree||0)});
+      docs.forEach(function(doc){
+        actifs.add(doc.id);var row=todoRows.get(doc.id);
+        if(!row){row=creerTache(doc.id,doc.data);todoRows.set(doc.id,row)}
+        if(document.activeElement!==row.input)row.texte.textContent=doc.data.texte;
+        if(document.activeElement!==row.check)row.check.checked=!!doc.data.done;
+        row.li.classList.toggle('terminee',!!doc.data.done);
+        attribution(row.auteur,doc.data.par);todoList.appendChild(row.li);
+      });
+      todoRows.forEach(function(row,id){if(!actifs.has(id)){row.li.remove();todoRows.delete(id)}});
+      if(!docs.length){var empty=document.createElement('li');empty.className='todo-vide';empty.textContent='Aucune tâche pour le moment. Ajoutez la première !';todoList.replaceChildren(empty)}
+      else if(todoList.querySelector('.todo-vide'))todoList.querySelector('.todo-vide').remove();
+    },function(){todoErreur('Impossible de charger la To do list. Rechargez la page.')});
+
+    function creerIdee(id,data){
+      var article=document.createElement('article');article.className='recipe toast-new';article.dataset.toastId=id;
+      var h=document.createElement('h4');h.dataset.motif='💡';h.textContent=data.idee||'';article.appendChild(h);
+      document.querySelector('#recettes .recipes').appendChild(article);
+      controlesToast(article,id,data);
+      return article;
+    }
+
+    function ajouterFormulaireMenu(meal,index){
+      var form=document.createElement('form');form.className='menu-ajout';
+      var categorie=document.createElement('select');categorie.setAttribute('aria-label','Type de plat');
+      ['Apéritif','Entrée','Plat','Fromage','Dessert'].forEach(function(c){categorie.add(new Option(c,c))});
+      var input=document.createElement('input');input.type='text';input.maxLength=120;input.placeholder='Ajouter un élément';input.setAttribute('aria-label','Nouvel élément au menu');input.required=true;
+      var position=document.createElement('select');position.name='position';position.setAttribute('aria-label','Position dans le repas');
+      var hint=document.createElement('small');hint.className='menu-hint';hint.hidden=true;hint.textContent='Les idées apéro retenues apparaîtront dans cette section.';
+      categorie.onchange=function(){input.hidden=categorie.value==='Apéritif';input.required=!input.hidden;hint.hidden=categorie.value!=='Apéritif';updatePositionSelect(index)};
+      var submit=document.createElement('button');submit.type='submit';submit.textContent='Ajouter';
+      form.append(categorie,input,position,submit,hint);meal.appendChild(form);updatePositionSelect(index);
+      form.onsubmit=function(e){
+        e.preventDefault();var texte=input.value.trim(),par=window.auteur?window.auteur():'';if(!par||(!texte&&categorie.value!=='Apéritif'))return;
+        var existing=lignesRepas(index).find(function(row){var dt=row.querySelector('dt');return dt&&dt.textContent.trim().toLowerCase()==='apéritif'});
+        var id=existing&&existing.dataset.menuRowId||'menuitem-'+cle();
+        var order=insererDansOrdre(ordrePour(index,new Map()),id,position.value);
+        var batch=db.batch();
+        if(!existing)batch.set(db.doc('menu/'+id),{repas:index,categorie:categorie.value,texte:texte,section:categorie.value==='Apéritif',par:par});
+        batch.set(db.doc('menu/menuorder-'+index),{ordre:order,modifie:id,par:par},{merge:true});
+        batch.commit().then(function(){input.value='';message(menuStatus,'Position enregistrée.');window.noter&&window.noter(existing?'a repositionné l’apéritif':'a ajouté au menu : '+(texte||'Apéritif'))},function(){erreur('Impossible d’ajouter ou de positionner cet élément. Réessayez.')});
+      };
+    }
+    function creerLigneMenu(id,data){
+      var row=document.createElement('div');row.className='menu-row-added menu-item-added';row.dataset.itemId=id;row.dataset.menuRowId=id;
+      var dt=document.createElement('dt');dt.className='label';var dd=document.createElement('dd'),texte=document.createElement('span'),author=document.createElement('small');
+      author.className='propose';
+      var authorPosition=document.createElement('small');authorPosition.className='propose position-author';
+      var isApero=data.categorie==='Apéritif';
+      var ul=isApero?document.createElement('ul'):null;if(isApero)dd.appendChild(ul);
+      var controls=document.createElement('div');controls.className='menu-row-control';
+      var edit=bouton('Modifier','',function(){});
+      edit.onclick=function(){form.hidden=!form.hidden;if(!form.hidden){input.value=texte.textContent;input.focus()}};
+      var up=bouton('Monter','',function(){deplacerLigne(data.repas,id,-1)});up.setAttribute('aria-label','Monter cette ligne');
+      var down=bouton('Descendre','',function(){deplacerLigne(data.repas,id,1)});down.setAttribute('aria-label','Descendre cette ligne');
+      var remove=bouton('Supprimer','menu-delete',function(){if(remove.dataset.confirm!=='oui'){remove.dataset.confirm='oui';remove.textContent='Confirmer ?';return}var par=window.auteur?window.auteur():'';if(!par)return;db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé du menu : '+(data.texte||data.categorie))},function(){erreur('Impossible de supprimer cet élément. Réessayez.')})});
+      controls.append(up,down,edit,remove);
+      var form=document.createElement('form');form.className='menu-row-edit';form.hidden=true;
+      var input=document.createElement('input');input.type='text';input.maxLength=120;input.required=true;input.setAttribute('aria-label','Modifier l’élément du menu');
+      var save=document.createElement('button');save.type='submit';save.textContent='Enregistrer';form.append(input,save);
+      form.onsubmit=function(e){e.preventDefault();var nouveau=input.value.trim(),par=window.auteur?window.auteur():'';if(!nouveau||!par)return;db.doc('menu/'+id).set({texte:nouveau,par:par},{merge:true}).then(function(){texte.textContent=nouveau;form.hidden=true;window.noter&&window.noter('a modifié le menu : '+nouveau)},function(){erreur('Impossible de modifier cet élément. Réessayez.')})};
+      if(!isApero)dd.appendChild(texte);
+      if(isApero)edit.hidden=true;
+      edit.onclick=function(){form.hidden=!form.hidden;if(!form.hidden){input.value=texte.textContent;input.focus()}};
+      dd.append(author,authorPosition,controls,form);row.append(dt,dd);
+      return {row:row,dt:dt,texte:texte,author:author,authorPosition:authorPosition,input:input,form:form};
+    }
+
+    repas.forEach(function(meal,index){ajouterFormulaireMenu(meal,index)});
+    lignesMenu.forEach(function(row,i){
+      row.classList.add('menu-base-row');
+      row.dataset.menuRowId='base-'+i;
+      var dd=row.querySelector('dd');if(!dd)return;
+      var controls=document.createElement('div');controls.className='menu-row-control';
+      var up=bouton('Monter','',function(){deplacerLigne(Number(repas.indexOf(row.closest('.meal'))),'base-'+i,-1)});up.setAttribute('aria-label','Monter cette ligne');
+      var down=bouton('Descendre','',function(){deplacerLigne(Number(repas.indexOf(row.closest('.meal'))),'base-'+i,1)});down.setAttribute('aria-label','Descendre cette ligne');
+      controls.append(up,down,bouton('Supprimer','menu-delete',function(e){
+        var b=e.currentTarget,id='menuitem-base-'+row.dataset.menuBase;
+        if(b.dataset.confirm!=='oui'){b.dataset.confirm='oui';b.textContent='Confirmer ?';return}
+        var par=window.auteur?window.auteur():'';if(!par)return;
+        db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé une ligne du menu')},function(){erreur('Impossible de supprimer cette ligne. Réessayez.')});
+      }));
+      var positionAuthor=document.createElement('small');positionAuthor.className='propose position-author';dd.appendChild(positionAuthor);
+      dd.appendChild(controls);
+    });
+
+    db.collection('menu').onSnapshot(function(snapshot){
+      var docs=new Map();
+      snapshot.docs.forEach(function(d){docs.set(d.id,d.data())});
+      recettes.forEach(function(article,i){
+        var id='toast-'+i,data=docs.get(id)||{};
+        article.hidden=!!data.supprime;
+        controlesToast(article,id,data);
+      });
+      var actifs=new Set();
+      snapshot.docs.forEach(function(d){
+        var data=d.data(),id=d.id;
+        if(id.indexOf('idee-')!==0||!data.idee||data.supprime)return;
+        actifs.add(id);
+        var article=idees.get(id);
+        if(!article){article=creerIdee(id,data);idees.set(id,article)}
+        var h=article.querySelector('h4'),selection=article.querySelector('.toast-selection'),author=article.querySelector('.propose');
+        if(document.activeElement!==article.querySelector('.toast-edit-form input'))h.textContent=data.idee;
+        controlesToast(article,id,data);
+        article.hidden=false;
+      });
+      idees.forEach(function(article,id){if(!actifs.has(id)){article.remove();idees.delete(id)}});
+      lignesMenu.forEach(function(row,i){row.hidden=!!(docs.get('menuitem-base-'+i)||{}).supprime});
+      snapshot.docs.forEach(function(d){
+        var data=d.data(),id=d.id;
+        if(id.indexOf('menuitem-')!==0||id.indexOf('menuitem-base-')===0||data.supprime||!Number.isInteger(data.repas)||!repas[data.repas])return;
+        var item=lignesAjoutees.get(id);
+        if(!item){item=creerLigneMenu(id,data);lignesAjoutees.set(id,item);repas[data.repas].querySelector('dl.courses').appendChild(item.row)}
+        item.row.hidden=false;item.dt.textContent=data.categorie||'Plat';
+        if(document.activeElement!==item.input)item.texte.textContent=data.texte||'';
+        attribution(item.author,data.par);
+        item.input.value=data.texte||'';
+      });
+      lignesAjoutees.forEach(function(item,id){var data=docs.get(id);if(data&&data.supprime)item.row.hidden=true});
+      rendreAperitifs(docs);
+      repas.forEach(function(_,index){positionner(index,docs)});
+    },function(){erreur('Impossible de charger les idées ou le menu. Rechargez la page.')});
+  }).catch(function(){erreur('Impossible de se connecter au menu partagé. Rechargez la page.')});
+})();
+</script>
 </body></html>
