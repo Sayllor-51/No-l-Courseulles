@@ -28,7 +28,6 @@ var firebaseConfig = {
 <title>Noël à Courseulles</title>
 <meta name="claude:search" content="Carnet de Noël en bord de mer : le menu des quatre jours, les toasts, la liste de courses à cocher et le partage des dépenses. On ajoute les participants et les achats, la page calcule qui doit combien à qui.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Mulish:wght@400;600;700&display=swap">
 <style>
 /* Layout : carnet de Noël en bord de mer. Grand bandeau de port la nuit, schéma des 4 jours,
    un jour par section avec une carte illustrée par repas (fêtes sur fond marine),
@@ -49,8 +48,8 @@ var firebaseConfig = {
   --night-muted: #a9c3c9;
   --night-brass: #e0bf74;
   --night-line: #2d5562;
-  --display: "Bodoni Moda", "Didot", "Times New Roman", serif;
-  --body: "Mulish", "Segoe UI", system-ui, sans-serif;
+  --display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1011,6 +1010,8 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
       if (!it[0]) return;
       var id = "c-" + i + "-" + j;
       var lab = document.createElement("label");
+      lab.dataset.initialNom = it[0];
+      lab.dataset.initialDetail = it[1] || "";
       var box = document.createElement("input");
       box.type = "checkbox"; box.id = id; box.checked = !!saved[id];
       box.addEventListener("change", function () {
@@ -1039,6 +1040,8 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
       form.onsubmit=function(e){
         e.preventDefault();var par=window.auteur?window.auteur():"",nouveau=nom.value.trim(),precision=detail.value.trim();if(!par||!nouveau)return;
         if(!partage)return;
+        var nomActuel=txt.firstChild.textContent.trim(),detailActuel=txt.querySelector("small:not(.propose)")?txt.querySelector("small:not(.propose)").textContent.trim():"";
+        if(nouveau===nomActuel&&precision===detailActuel){form.hidden=true;return}
         partage.doc("courses/"+id).set({nom:nouveau,detail:precision,par:par},{merge:true}).then(function(){noter("a modifié les courses : "+nouveau);form.hidden=true},function(){document.getElementById("signature").textContent="Impossible d’enregistrer. Vérifiez votre connexion et réessayez."});
       };
       supprimer.onclick=function(){
@@ -1065,7 +1068,8 @@ footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid v
         if(x.detail){if(!detail){detail=document.createElement("small");span.appendChild(detail)}detail.textContent=x.detail}
         else if(detail)detail.remove();
         var par=span.querySelector(".propose");if(!par){par=document.createElement("small");par.className="propose";span.appendChild(par)}
-        par.textContent=x.par?"proposé par "+x.par:"";
+        var modifie=!!x.coche||(typeof x.nom==="string"&&x.nom.trim()!==label.dataset.initialNom)||(typeof x.detail==="string"&&x.detail.trim()!==label.dataset.initialDetail);
+        par.textContent=modifie&&x.par?"proposé par "+x.par:"";
       });
       root.querySelectorAll("input").forEach(function (b) { b.checked = !!m[b.id]; });
     }, function () {});
@@ -1189,7 +1193,19 @@ $('fd').onsubmit=async e=>{
     barre.querySelectorAll('button').forEach(function(b,k){b.setAttribute('aria-pressed',k===i)});
   }
   ['Mer. 23','Jeu. 24','Ven. 25','Sam. 26'].forEach(function(t,i){
-    var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){voir(i)};barre.appendChild(b);
+    var b=document.createElement('button'),label=document.createElement('span'),count=document.createElement('small');
+    b.type='button';b.dataset.label=t;label.textContent=t;count.className='apero-count';count.hidden=true;
+    b.append(label,count);b.onclick=function(){voir(i)};barre.appendChild(b);
+  });
+  addEventListener('apero-plannings',function(e){
+    var counts=e.detail||{};
+    barre.querySelectorAll('button').forEach(function(b,i){
+      var n=Number(counts[String(23+i)]||0),badge=b.querySelector('.apero-count');
+      badge.textContent=n?n+' idée'+(n>1?'s':''):'';
+      badge.hidden=n===0;
+      b.classList.toggle('has-apero',n>0);
+      b.setAttribute('aria-label',b.dataset.label+(n?' — '+n+' idée'+(n>1?'s':'')+' apéro retenue'+(n>1?'s':''):''));
+    });
   });
   jours[0].before(barre);
   var d=new Date(),n=d.getDate()-23;
@@ -1279,7 +1295,7 @@ $('fd').onsubmit=async e=>{
   });
   window.claude.use('db').then(function(db){
     if(!db)return;
-    var connus=[];
+    var connus=[],initiaux=[];
     function outil(section,cible,items,label){
       var barre=document.createElement('div'),bouton=document.createElement('button');
       barre.className='edition-tools';bouton.type='button';bouton.className='modif';bouton.textContent=label;
@@ -1296,7 +1312,7 @@ $('fd').onsubmit=async e=>{
     outil(document.getElementById('recettes'),document.querySelector('#recettes .recipes'),textesRecettes,'Modifier les recettes');
     outil(document.getElementById('courses'),document.querySelector('#courses .shop'),textesCourses,'Modifier les courses');
     textes.forEach(function(e,i){
-      connus[i]=e.textContent;
+      connus[i]=e.textContent;initiaux[i]=e.textContent.trim();
       var attribution=document.createElement('small');attribution.className='propose';e.after(attribution);
       e.addEventListener('keydown',function(k){if(k.key==='Enter'){k.preventDefault();e.blur()}});
       e.addEventListener('blur',function(){
@@ -1304,13 +1320,13 @@ $('fd').onsubmit=async e=>{
         if(t===connus[i].trim())return;
         var par=window.auteur?window.auteur():'';
         if(!par){e.textContent=connus[i];return}
-        db.doc('menu/t'+i).set({texte:t,par:par},{merge:true}).then(function(){noter('a modifié le menu : « '+connus[i].trim()+' » devient « '+t+' »');connus[i]=t;attribution.textContent='proposé par '+par;etat.textContent='Enregistré.'},function(){e.textContent=connus[i];etat.textContent='Non enregistré. Vérifiez votre connexion et réessayez.'});
+        db.doc('menu/t'+i).set({texte:t,par:par},{merge:true}).then(function(){noter('a modifié le menu : « '+connus[i].trim()+' » devient « '+t+' »');connus[i]=t;attribution.textContent=t.trim()!==initiaux[i]?'proposé par '+par:'';etat.textContent='Enregistré.'},function(){e.textContent=connus[i];etat.textContent='Non enregistré. Vérifiez votre connexion et réessayez.'});
       });
     });
     db.collection('menu').onSnapshot(function(s){
       s.docs.forEach(function(d){
         var x=d.data(),i=d.id.charAt(0)==='t'?Number(d.id.slice(1)):-1,e=textes[i],t=x.texte;
-        if(e&&typeof t==='string'&&document.activeElement!==e){e.textContent=t;connus[i]=t;var attribution=e.nextElementSibling;if(attribution&&attribution.classList.contains('propose'))attribution.textContent=x.par?'proposé par '+x.par:''}
+        if(e&&typeof t==='string'&&document.activeElement!==e){e.textContent=t;connus[i]=t;var attribution=e.nextElementSibling;if(attribution&&attribution.classList.contains('propose'))attribution.textContent=x.par&&t.trim()!==initiaux[i]?'proposé par '+x.par:''}
       });
     },function(){etat.textContent='Impossible de charger les modifications du menu. Rechargez la page.'});
   });
@@ -1472,7 +1488,7 @@ body{background:var(--bg);padding-bottom:calc(5rem + env(safe-area-inset-bottom,
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:nowrap;gap:0;margin:0;background:var(--paper);border-top:1px solid var(--line);padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom,0px))}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.1rem;border:0;border-radius:12px;padding:.35rem 0;font-size:.72rem;font-weight:700;color:var(--muted);text-decoration:none}
 .nav a::before{font-size:1.3rem;line-height:1.2}
-.nav a[href="#menu"]::before{content:"🍽️"}.nav a[href="#recettes"]::before{content:"🥂"}.nav a[href="#courses"]::before{content:"🛒"}.nav a[href="#todolist"]::before{content:"✅"}.nav a[href="#comptes"]::before{content:"💶"}.nav a[href="#historique"]::before{content:"🕘"}
+.nav a[href="#menu"]::before{content:"🍽️"}.nav a[href="#recettes"]::before{content:"🥂"}.nav a[href="#courses"]::before{content:""}.nav a[href="#todolist"]::before{content:"✅"}.nav a[href="#comptes"]::before{content:"💶"}.nav a[href="#historique"]::before{content:"🕘"}
 .nav a[aria-current=page]{background:rgba(29,115,84,.14);color:var(--ink)}
 .part>h2{font-size:1.5rem}
 .meal,.meal.fete,.recipe,#comptes .bloc,#courses section,#plus{background:var(--paper);border:0;border-radius:18px;box-shadow:var(--ombre);padding:1.15rem}
@@ -1488,9 +1504,8 @@ details.charge{border-radius:2rem;background:var(--bg);border-color:transparent}
 #courses label:has(input:checked){opacity:.55;text-decoration:line-through}
 .modif{border-radius:2rem}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--body:'Figtree',system-ui,sans-serif;--titre:'Fraunces',Georgia,serif;--bg:#f3eee6;--ombre:0 2px 4px rgba(40,30,20,.05),0 14px 34px rgba(40,30,20,.09)}
+:root{--body:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--titre:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#f3eee6;--ombre:0 2px 4px rgba(40,30,20,.05),0 14px 34px rgba(40,30,20,.09)}
 @media (prefers-color-scheme:dark){:root{--bg:#0c1311;--ombre:none}}
 body{font-family:var(--body)}
 h1,h2,h3,.hero h1,.part>h2,.meal h3,.meal.fete h3{font-family:var(--titre);font-style:normal;letter-spacing:-.01em}
@@ -1560,12 +1575,11 @@ h1,h2,h3,.hero h1,.part>h2,.meal h3,.meal.fete h3{font-family:var(--titre);font-
   });
 })();
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbf8f1;--line:#e8dfc6;--or:#d4af37;--or-doux:#f8efd3}
 @media (prefers-color-scheme:dark){:root{--bg:#0c1311;--line:#2f3d35;--or-doux:#2e2a18}}
 body{background-image:radial-gradient(rgba(212,175,55,.18) 1px,transparent 1px);background-size:22px 22px}
-.hero h1,.part>h2,.day>header .num{font-family:'Mountains of Christmas',var(--titre);font-weight:700}
+.hero h1,.part>h2,.day>header .num{font-family:var(--titre);font-weight:700}
 .part>h2{font-size:2.1rem;color:var(--buoy)}
 .day>header{background:#143628;color:#fff;border:0;border-bottom:4px solid var(--or);border-radius:18px;padding:.8rem 1.2rem;margin-bottom:1rem}
 .day>header *{color:#fff}
@@ -1605,17 +1619,17 @@ body{padding-bottom:2rem}
 .guirlande{font-size:1.25rem;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:.35em;margin-bottom:.6rem}
 #recettes>h2{text-align:center;font-size:2.5rem}
 #recettes .intro{text-align:center;margin-inline:auto}
-#recettes .recipes>h3{display:block;text-align:center;color:#fff;font:700 1.55rem 'Mountains of Christmas',var(--titre);background:linear-gradient(135deg,#143628,#1f6049);border:2px solid #d4af37;border-radius:18px;padding:1rem;margin:1rem 0 0;box-shadow:0 0 0 4px #143628}
+#recettes .recipes>h3{display:block;text-align:center;color:#fff;font:700 1.55rem var(--titre);background:linear-gradient(135deg,#143628,#1f6049);border:2px solid #d4af37;border-radius:18px;padding:1rem;margin:1rem 0 0;box-shadow:0 0 0 4px #143628}
 #recettes .recipes>h3~h3{background:linear-gradient(135deg,#9e1b24,#6f1017);box-shadow:0 0 0 4px #7a1219}
 #recettes .recipes>h3 .ico{display:none}
 #recettes .recipe{padding:0;overflow:hidden;border:2px solid #d4af37;border-radius:22px;background:var(--paper)}
-#recettes .recipe h4{margin:0;padding:1.6rem 1rem .5rem;text-align:center;color:#fff;font:700 1.5rem/1.15 'Mountains of Christmas',var(--titre);background:radial-gradient(circle,rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/26px 26px,linear-gradient(160deg,#b3262e,#72131a)}
+#recettes .recipe h4{margin:0;padding:1.6rem 1rem .5rem;text-align:center;color:#fff;font:700 1.5rem/1.15 var(--titre);background:radial-gradient(circle,rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/26px 26px,linear-gradient(160deg,#b3262e,#72131a)}
 #recettes .recipe h4::before{content:attr(data-motif);display:block;font-size:2.2rem;margin-bottom:.3rem}
 #recettes .recipe .meta{display:block;text-align:center;margin:0;padding:.55rem;background:#f8efd3;color:#143628;font-weight:700}
 #recettes .recipe details{padding:0 1.1rem 1rem}
 #recettes .recipe summary{cursor:pointer;list-style:none;text-align:center;font-weight:700;margin:.9rem auto 0;padding:.6rem 1.2rem;width:max-content;border-radius:2rem;background:#143628;color:#fff}
 .apero{position:relative;background:linear-gradient(150deg,#9e1b24,#6f1017);color:#fff;border:2px solid #d4af37;border-radius:18px;padding:1rem;text-align:center}
-.apero strong{font:700 1.35rem 'Mountains of Christmas',var(--titre);color:#f8e3a3;margin-bottom:.3rem}
+.apero strong{font:700 1.35rem var(--titre);color:#f8e3a3;margin-bottom:.3rem}
 .apero::before{content:"✨ 🎄 ✨";display:block}
 </style>
 <script>
@@ -1759,7 +1773,7 @@ body{background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.55}
 .day>header .num{font-size:2rem}
 .day>header .dow{font-family:var(--body);font-size:.95rem;font-style:normal;font-weight:700}
 .tag{margin-left:auto;background:#eddfb8;color:#304c40!important;font-size:.68rem}
-.meals{grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.meals{grid-template-columns:minmax(0,1fr);gap:.85rem}
 .meal.wide{grid-column:auto}
 .meals>.meal:only-child{grid-column:1/-1}
 .meal,.meal.fete{display:grid;grid-template-columns:6.25rem minmax(0,1fr);gap:.8rem;align-items:start;overflow:visible;padding:.9rem;background:var(--paper);border:1px solid var(--line);border-radius:.8rem;box-shadow:0 2px 8px #203b3808}
@@ -1772,10 +1786,10 @@ body{background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.55}
 .meal>.idees{grid-column:1/-1;grid-row:auto}
 .meal h3,.meal.fete h3{margin:0;padding:.25rem 0 .65rem;color:var(--night);font:600 1.35rem/1.2 var(--titre);letter-spacing:0}
 .meal .courses>div{grid-template-columns:6rem minmax(0,1fr);gap:.6rem;padding:.7rem .8rem;border-top:1px solid var(--line)}
-.meal .courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.meal .courses{display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem}
 .meal .courses>div{display:block;padding:.55rem;border:1px solid var(--line);border-radius:.5rem;background:#fff}
-.meal .courses>div:has(dd ul){grid-column:1/-1}
-.meal .courses>div:has(dd ul) dd ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.meal .courses>div:has(dd ul){grid-column:1}
+.meal .courses>div:has(dd ul) dd ul{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem}
 .meal .courses>div:has(dd ul) dd ul li{min-width:0}
 .meal.fete .courses>div{border-color:var(--line)}
 .courses dt,.meal.fete .courses dt{padding-top:.12rem;color:#927239;font-size:.67rem}
@@ -1807,7 +1821,7 @@ body{background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.55}
 .course-entry{padding:.35rem 0 .6rem;border-bottom:1px solid var(--line);break-inside:avoid}
 .course-edit{flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
 .course-edit input{flex:1 1 11rem;min-width:0;padding:.45rem;border:1px solid var(--line);border-radius:.45rem;background:#fff;color:var(--ink);font:inherit}
-#shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+#shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
 #shop section{margin:0;padding:.9rem 1rem;background:var(--paper);border:1px solid var(--line);border-radius:.7rem;break-inside:avoid}
 #courses section h3{margin:0 0 .45rem;padding-bottom:.35rem;border-bottom:1px solid var(--line);color:var(--night);font:600 1.15rem var(--titre)}
 #courses .shop label{grid-template-columns:1.15rem minmax(0,1fr);gap:.55rem;padding:.38rem 0;font-size:.9rem}
@@ -1887,7 +1901,27 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 </style>
 <style>
 #recettes .recipes>h3{display:none}
-#recettes .recipes{grid-template-columns:repeat(2,minmax(0,1fr))}
+#recettes .recipes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.onglets button{display:flex;align-items:center;justify-content:center;gap:.45rem}
+.onglets .apero-count{padding:.12rem .42rem;border-radius:2rem;background:#e8f1ea;color:#245b3f;font-size:.7rem;font-weight:700;white-space:nowrap}
+.onglets button[aria-pressed=true] .apero-count{background:#fff;color:#245b3f}
+.onglets .apero-count[hidden]{display:none}
+.todo-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.55rem .75rem;padding:.8rem .85rem;border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:.7rem;background:var(--paper)}
+.todo-row .todo-texte{font-weight:650}
+.todo-row .todo-attribution{position:relative;grid-column:2/-1;justify-self:start}
+.todo-attribution summary{padding:.3rem .6rem;border:1px solid var(--line);border-radius:.45rem;background:#fff;color:var(--night);font-size:.8rem;cursor:pointer}
+.todo-personnes{position:absolute;z-index:6;top:calc(100% + .25rem);left:0;display:grid;grid-template-columns:repeat(2,minmax(8rem,1fr));gap:.15rem .7rem;max-height:14rem;overflow:auto;padding:.55rem .7rem;border:1px solid var(--line);border-radius:.55rem;background:var(--paper);box-shadow:0 8px 20px #203b3820}
+.todo-personnes label{display:flex;align-items:center;gap:.4rem;padding:.22rem 0;font-size:.82rem;white-space:nowrap}
+.todo-personnes input{accent-color:var(--sea)}
+.todo-responsables{grid-column:2/-1;color:var(--sea);font-size:.8rem}
+.todo-row .propose{grid-column:2/-1}
+.todo-row .todo-actions{grid-column:3;grid-row:1}
+.todo-row .todo-edit{grid-column:2/-1;width:100%}
+.todo-row .todo-edit input{min-width:0}
+@media(max-width:900px){
+  #shop{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #recettes .recipes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .toast-ajout{margin:1rem 0 1.25rem;padding:1rem 1.1rem;border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:.7rem;background:var(--paper)}
 .toast-ajout form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem .7rem;align-items:end}
 .toast-ajout label{grid-column:1/-1;font-weight:700;color:var(--night)}
@@ -1914,6 +1948,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .menu-ajout button{flex:0 0 auto}
 .menu-ajout .menu-hint{flex:1 0 100%;color:var(--muted);font-size:.82rem}
 .menu-row-added{display:block!important;grid-column:1/-1}
+.menu-draggable{cursor:grab}
+.menu-draggable:active{cursor:grabbing}
+.menu-draggable.menu-dragging{opacity:.55}
+.menu-draggable dt::after{content:"  ⋮⋮";color:var(--muted);font-size:.8rem;letter-spacing:.08em}
 .menu-row-added dd{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .menu-row-added .propose{flex-basis:100%}
 .menu-row-control{display:none;gap:.35rem;margin-top:.35rem}
@@ -1981,8 +2019,9 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
   .todo-form{grid-template-columns:1fr}
   .todo-form label{grid-column:auto}
   .todo-form button{min-height:2.7rem}
-  .todo-row{grid-template-columns:1.3rem minmax(0,1fr);padding:.75rem}
-  .todo-actions,.todo-row .propose,.todo-edit{grid-column:2}
+  .todo-row{grid-template-columns:auto minmax(0,1fr);padding:.75rem}
+  .todo-row .todo-actions{grid-column:2;grid-row:2}
+  .todo-actions,.todo-row .propose,.todo-edit,.todo-row .todo-attribution,.todo-responsables{grid-column:2}
 }
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]){--bg:#101b1b;--paper:#1b2926;--ink:#ecf3ef;--muted:#afc0bb;--line:#3a514b;--sea:#7bc5c7;--brass:#e1c47b;--night:#183c38;--night-2:#25564d;--buoy:#ef9ca2}
@@ -2019,7 +2058,8 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
     var repas=[].slice.call(document.querySelectorAll('#menu .meal'));
     var lignesMenu=[].slice.call(document.querySelectorAll('#menu .meal .courses>div'));
     var recettes=[].slice.call(document.querySelectorAll('#recettes .recipe'));
-    var idees=new Map(),lignesAjoutees=new Map(),etatToast={};
+    var idees=new Map(),lignesAjoutees=new Map(),etatToast={},glisser=null;
+    var titresRecettes=recettes.map(function(article){var h=article.querySelector('h4');return h?h.textContent.trim():''});
     var jourNoms=['23','24','25','26'];
 
     function jourPour(valeur){
@@ -2028,11 +2068,14 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
     }
     function ligneApero(valeur){
       var jour=jourPour(valeur);if(!jour)return null;
-      var cible=jour.querySelector('.meal')||jour.querySelector('article');
+      var existante=[].slice.call(jour.querySelectorAll('.meal .courses>div')).find(function(item){
+        var dt=item.querySelector('dt');return dt&&dt.textContent.trim().toLowerCase()==='apéritif';
+      });
+      var cible=existante&&existante.closest('.meal')||jour.querySelector('.meal')||jour.querySelector('article');
       if(!cible)return null;
       var dl=cible.querySelector('dl.courses');
       if(!dl){dl=document.createElement('dl');dl.className='courses';cible.appendChild(dl)}
-      var row=[].slice.call(dl.children).find(function(item){var dt=item.querySelector('dt');return !item.hidden&&dt&&dt.textContent.trim().toLowerCase()==='apéritif'});
+      var row=existante||[].slice.call(dl.children).find(function(item){var dt=item.querySelector('dt');return !item.hidden&&dt&&dt.textContent.trim().toLowerCase()==='apéritif'});
       if(!row){
         row=document.createElement('div');row.className='menu-item-added';
         row.dataset.menuRowId='apero-'+valeur;
@@ -2053,14 +2096,57 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
       return dl?[].slice.call(dl.children).filter(function(row){return row.dataset.menuRowId&&!row.hidden}):[];
     }
     function idsLignes(index){return lignesRepas(index).map(function(row){return row.dataset.menuRowId})}
+    function restaurerOrdre(index,ordre){
+      ordre.forEach(function(id){
+        var item=lignesRepas(index).find(function(candidate){return candidate.dataset.menuRowId===id});
+        if(item)repas[index].querySelector('dl.courses').appendChild(item);
+      });
+    }
     function ordrePour(index,docs){
       var order=docs.get('menuorder-'+index),ids=idsLignes(index);
       if(!order||!Array.isArray(order.ordre))return ids;
       return order.ordre.filter(function(id){return ids.indexOf(id)>=0}).concat(ids.filter(function(id){return order.ordre.indexOf(id)<0}));
     }
+    function preparerGlisser(index,row){
+      if(row.dataset.dragReady)return;
+      row.dataset.dragReady='true';row.draggable=true;row.title='Glisser pour modifier la position';row.setAttribute('aria-grabbed','false');row.classList.add('menu-draggable');
+      row.addEventListener('dragstart',function(e){
+        var par=window.auteur?window.auteur():'';
+        if(!par){e.preventDefault();message(status,'Choisissez votre prénom avant de déplacer un élément.');return}
+        glisser={row:row,index:index,ordre:idsLignes(index)};
+        e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',row.dataset.menuRowId);
+        row.setAttribute('aria-grabbed','true');row.classList.add('menu-dragging');
+      });
+      row.addEventListener('dragend',function(){
+        row.setAttribute('aria-grabbed','false');row.classList.remove('menu-dragging');
+        if(glisser&&glisser.row===row){var annule=glisser;glisser=null;restaurerOrdre(annule.index,annule.ordre)}
+      });
+      row.addEventListener('dragover',function(e){
+        if(!glisser||glisser.index!==index||glisser.row===row)return;
+        e.preventDefault();e.dataTransfer.dropEffect='move';
+        var avant=e.clientY<row.getBoundingClientRect().top+row.getBoundingClientRect().height/2;
+        row.parentNode.insertBefore(glisser.row,avant?row:row.nextSibling);
+      });
+      row.addEventListener('drop',function(e){
+        if(!glisser||glisser.index!==index)return;
+        e.preventDefault();
+        var source=glisser;glisser=null;
+        var par=window.auteur?window.auteur():'',ordre=idsLignes(index);
+        if(!par||ordre.join('|')===source.ordre.join('|')){
+          restaurerOrdre(index,source.ordre);
+          if(!par)message(status,'Choisissez votre prénom avant de déplacer un élément.');
+          return;
+        }
+        sauverOrdre(index,ordre,source.row.dataset.menuRowId,par).then(function(){message(menuStatus,'Nouvel ordre enregistré.')},function(){
+          restaurerOrdre(index,source.ordre);
+          erreur('Impossible d’enregistrer le nouvel ordre. Réessayez.');
+        });
+      });
+    }
     function positionner(index,docs){
       var orderDoc=docs.get('menuorder-'+index),ordre=ordrePour(index,docs),dl=repas[index]&&repas[index].querySelector('dl.courses');
       if(!dl)return;
+      lignesRepas(index).forEach(function(row){preparerGlisser(index,row)});
       dl.querySelectorAll('.position-author').forEach(function(marker){attribution(marker,'')});
       ordre.forEach(function(id){
         var row=[].slice.call(dl.children).find(function(item){return item.dataset.menuRowId===id});
@@ -2112,23 +2198,33 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
     function titreIdee(id,data){
       if(id.indexOf('toast-')===0){
         var r=recettes[Number(id.slice(6))],h=r&&r.querySelector('h4');
-        return h?h.textContent.trim():'Idée apéritif';
+        return String(data.titre||(h&&h.textContent)||'Idée apéritif').trim();
       }
       return String(data.idee||'').trim();
     }
+    function auteurIdee(id,data){
+      if(id.indexOf('idee-')===0)return data.par||'';
+      var index=Number(id.slice(6)),titre=data.titre||titresRecettes[index]||'';
+      return String(titre).trim()!==titresRecettes[index]?data.par||'':'';
+    }
     function rendreAperitifs(docs){
       document.querySelectorAll('#menu li[data-toast-id]').forEach(function(li){li.remove()});
+      var comptes=Object.create(null);
       docs.forEach(function(doc,id){
         if(!doc.retenu||!doc.jour||doc.supprime)return;
-        var ul=ligneApero(doc.jour);if(!ul)return;
+        var jour=String(doc.jour);
+        if(jourNoms.indexOf(jour)<0)return;
+        comptes[jour]=(comptes[jour]||0)+1;
+        var ul=ligneApero(jour);if(!ul)return;
         var li=document.createElement('li'),nom=document.createElement('span'),par=document.createElement('small');
-        li.dataset.toastId=id;nom.textContent='🥂 '+titreIdee(id,doc);par.className='propose';attribution(par,doc.par);
+        li.dataset.toastId=id;nom.textContent='🥂 '+titreIdee(id,doc);par.className='propose';attribution(par,auteurIdee(id,doc));
         li.append(nom,par);ul.appendChild(li);
       });
+      window.dispatchEvent(new CustomEvent('apero-plannings',{detail:comptes}));
     }
     function enregistrerToast(id,patch){
       var par=window.auteur?window.auteur():'';if(!par)return Promise.resolve(false);
-      patch.par=par;
+      if(Object.prototype.hasOwnProperty.call(patch,'titre')||Object.prototype.hasOwnProperty.call(patch,'idee'))patch.par=par;
       return db.doc('menu/'+id).set(patch,{merge:true}).then(function(){
         message(status,'Enregistré.');window.noter&&window.noter('a modifié une idée apéritive');
         return true;
@@ -2141,7 +2237,7 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
         if(existingCheck&&existingSelect&&existingInput){
           existingCheck.checked=!!doc.retenu;
           existingSelect.value=jourNoms.indexOf(String(doc.jour))>=0?String(doc.jour):'';
-          attribution(existing.querySelector('.propose'),doc.par);
+          attribution(existing.querySelector('.propose'),auteurIdee(id,doc));
           if(document.activeElement!==existingInput)existingInput.value=titreIdee(id,doc);
           return;
         }
@@ -2160,7 +2256,7 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
       select.add(new Option('Choisir un jour',''));
       jourNoms.forEach(function(j){select.add(new Option(j+' décembre',j))});
       select.value=jourNoms.indexOf(String(doc.jour))>=0?String(doc.jour):'';
-      author.className='propose';attribution(author,doc.par);
+      author.className='propose';attribution(author,auteurIdee(id,doc));
       selection.append(label,select,author);
       var boutons=document.createElement('div');boutons.className='toast-edit-actions';
       var edit=bouton('Modifier','toast-action',function(){form.hidden=!form.hidden;if(!form.hidden)champ.focus()});
@@ -2217,6 +2313,33 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
       var check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label','Marquer la tâche comme terminée');
       var texte=document.createElement('span');texte.className='todo-texte';
       var auteur=document.createElement('small');auteur.className='propose';
+      var noms=[].slice.call(document.querySelectorAll('#moi option')).map(function(option){return option.value}).filter(function(nom){return nom&&nom!=='autre'});
+      var responsables=Array.isArray(data.responsables)?data.responsables.slice():[];
+      var attributionTache=document.createElement('details');attributionTache.className='todo-attribution';
+      var resume=document.createElement('summary');resume.textContent='Qui s’en occupe ?';
+      var choix=document.createElement('div');choix.className='todo-personnes';
+      var responsablesTexte=document.createElement('small');responsablesTexte.className='todo-responsables';
+      var cases=[];
+      function afficherResponsables(liste){
+        responsables=Array.isArray(liste)?liste.filter(function(n){return noms.indexOf(n)>=0}):[];
+        cases.forEach(function(c){c.input.checked=responsables.indexOf(c.input.value)>=0});
+        resume.textContent=responsables.length?'Responsable'+(responsables.length>1?'s':'')+' : '+responsables.join(', '):'Qui s’en occupe ?';
+        responsablesTexte.textContent=responsables.length?'S’en occupe : '+responsables.join(', '):'Personne assignée';
+      }
+      noms.forEach(function(nom){
+        var label=document.createElement('label'),input=document.createElement('input');
+        input.type='checkbox';input.value=nom;label.append(input,document.createTextNode(nom));choix.appendChild(label);
+        cases.push({input:input});
+        input.onchange=function(){
+          var ancien=responsables.slice(),selection=cases.filter(function(c){return c.input.checked}).map(function(c){return c.input.value});
+          var par=window.auteur?window.auteur():'';if(!par){afficherResponsables(ancien);return}
+          db.doc('menu/'+id).set({responsables:selection,par:par},{merge:true}).then(function(){
+            afficherResponsables(selection);window.noter&&window.noter('a attribué la tâche « '+texte.textContent+' » à '+(selection.join(', ')||'personne'));
+          },function(){afficherResponsables(ancien);todoErreur('Impossible d’enregistrer les responsables. Réessayez.')});
+        };
+      });
+      attributionTache.append(resume,choix);
+      afficherResponsables(responsables);
       var modifier=bouton('Modifier','todo-action',function(){form.hidden=!form.hidden;if(!form.hidden){input.value=texte.textContent;input.focus()}});
       var supprimer=bouton('Supprimer','todo-action todo-delete',function(){
         if(supprimer.dataset.confirm!=='oui'){supprimer.dataset.confirm='oui';supprimer.textContent='Confirmer ?';return}
@@ -2236,8 +2359,8 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
         var done=check.checked,par=window.auteur?window.auteur():'';if(!par){check.checked=!done;return}
         db.doc('menu/'+id).set({done:done,par:par},{merge:true}).then(function(){window.noter&&window.noter((done?'a terminé : ':'a rouvert : ')+texte.textContent)},function(){check.checked=!done;todoErreur('Impossible de modifier l’état de cette tâche. Réessayez.')});
       };
-      li.append(check,texte,auteur,actions,form);
-      return {li:li,check:check,texte:texte,auteur:auteur,input:input,form:form};
+      li.append(check,texte,attributionTache,responsablesTexte,auteur,actions,form);
+      return {li:li,check:check,texte:texte,auteur:auteur,input:input,form:form,afficherResponsables:afficherResponsables};
     }
     todoForm.onsubmit=function(e){
       e.preventDefault();var texte=todoInput.value.trim(),par=window.auteur?window.auteur():'';if(!texte||!par)return;
@@ -2250,6 +2373,7 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
         if(!row){row=creerTache(doc.id,doc.data);todoRows.set(doc.id,row)}
         if(document.activeElement!==row.input)row.texte.textContent=doc.data.texte;
         if(document.activeElement!==row.check)row.check.checked=!!doc.data.done;
+        row.afficherResponsables(doc.data.responsables);
         row.li.classList.toggle('terminee',!!doc.data.done);
         attribution(row.auteur,doc.data.par);todoList.appendChild(row.li);
       });
@@ -2336,6 +2460,8 @@ body{background:radial-gradient(ellipse at 4% 5%,#c9dfe0 0,transparent 30rem),ra
       recettes.forEach(function(article,i){
         var id='toast-'+i,data=docs.get(id)||{};
         article.hidden=!!data.supprime;
+        var heading=article.querySelector('h4');
+        if(heading&&data.titre&&document.activeElement!==article.querySelector('.toast-edit-form input'))heading.textContent=data.titre;
         controlesToast(article,id,data);
       });
       var actifs=new Set();
