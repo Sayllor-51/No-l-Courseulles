@@ -281,6 +281,9 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141f;--paper:#182130;--sapin:#1c5c45;--airelle:#8e2535;--nuit:#2b477c;--prune:#6a3c66}
 :root:not([data-theme="light"]) .part>h2,:root:not([data-theme="light"]) .day>header,:root:not([data-theme="light"]) .nav a:not([aria-current=page]),:root:not([data-theme="light"]) footer{color:var(--or-clair)}}
 #recettes .recipe .meta[hidden]{display:none}
+.courses>div.repas-complet{background:var(--ok-bg)!important;border-color:var(--ok)!important}
+.courses>div.repas-complet dt{background:var(--ok)!important;color:#fff!important}
+.courses>div.repas-complet dd>span,.courses>div.repas-complet dd ul li>span:first-child,.courses>div.repas-complet dd>small{text-decoration:line-through;color:var(--ok);opacity:.85}
 </style></head><body>
 <title>Noël à Courseulles</title>
 <meta name="claude:search" content="Carnet de Noël en bord de mer : le menu des quatre jours, les toasts, la liste de courses à cocher et le partage des dépenses. On ajoute les participants et les achats, la page calcule qui doit combien à qui.">
@@ -1890,13 +1893,13 @@ $('fd').onsubmit=async e=>{
           },function(){afficherResponsables(ancien);todoErreur('Impossible d’enregistrer les responsables. Réessayez.')});
         };
       });
+var okBtn=document.createElement('button');okBtn.type='button';okBtn.className='todo-action';okBtn.textContent='OK';okBtn.style.marginTop='.4rem';okBtn.onclick=function(){attributionTache.open=false};choix.appendChild(okBtn);
       attributionTache.append(resume,choix);
       afficherResponsables(responsables);
       var modifier=bouton('Modifier','todo-action',function(){form.hidden=!form.hidden;if(!form.hidden){input.value=texte.textContent;input.focus()}});
       var supprimer=bouton('Supprimer','todo-action todo-delete',function(){
         if(supprimer.dataset.confirm!=='oui'){supprimer.dataset.confirm='oui';supprimer.textContent='Confirmer ?';return}
-        var par=window.auteur?window.auteur():'';if(!par)return;
-        db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé la tâche : '+texte.textContent)},function(){todoErreur('Impossible de supprimer cette tâche. Réessayez.')});
+        var par=window.auteur?window.auteur():'';if(!par)return;db.doc('menu/'+id).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé la tâche : '+texte.textContent)},function(){todoErreur('Impossible de supprimer cette tâche. Réessayez.')});
       });
       var actions=document.createElement('div');actions.className='todo-actions';actions.append(modifier,supprimer);
       var form=document.createElement('form');form.className='todo-edit';form.hidden=true;
@@ -2062,6 +2065,26 @@ $('fd').onsubmit=async e=>{
   function marquer(){document.querySelectorAll('.courses>div').forEach(function(r){var t=r.querySelector('dt');if(!t)return;var c=t.textContent.trim().toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');if(r.dataset.cat!==c)r.dataset.cat=c})}
   new MutationObserver(marquer).observe(document.getElementById('menu'),{subtree:true,childList:true,characterData:true});
   marquer();
+})();
+</script>
+<script>
+(function(){
+  function majCellulesCompletes(){
+    document.querySelectorAll('#menu .courses>div').forEach(function(row){
+      var btnStatut=row.querySelector('.statut');
+      var estFait=!!(btnStatut&&btnStatut.dataset.e==='2');
+      var detailIng=row.querySelector('.ing');
+      var coursesFaites=true;
+      if(detailIng){
+        var cases=detailIng.querySelectorAll('.ing-ligne input[type="checkbox"]');
+        if(cases.length>0)coursesFaites=[].every.call(cases,function(c){return c.checked});
+      }
+      row.classList.toggle('repas-complet',estFait&&coursesFaites);
+    });
+  }
+  new MutationObserver(majCellulesCompletes).observe(document.getElementById('menu'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-e','class']});
+  document.getElementById('menu').addEventListener('change',majCellulesCompletes);
+  majCellulesCompletes();
 })();
 </script>
 </body></html>
