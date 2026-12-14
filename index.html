@@ -284,6 +284,13 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 .courses>div.repas-complet{background:var(--ok-bg)!important;border-color:var(--ok)!important}
 .courses>div.repas-complet dt{background:var(--ok)!important;color:#fff!important}
 .courses>div.repas-complet dd>span,.courses>div.repas-complet dd ul li>span:first-child,.courses>div.repas-complet dd>small{text-decoration:line-through;color:var(--ok);opacity:.85}
+.reveillon-entete{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;background:var(--acc);padding:.3rem 5.8rem 1.1rem 1.1rem;min-height:4.6rem;border-bottom:4px solid var(--or);margin:0 0 .2rem}
+.reveillon-entete h3{background:none!important;border:0!important;margin:0!important;padding:0!important;min-height:0!important;color:#fff}
+.reveillon-btn-ajout{padding:.3rem .75rem;border:1px solid var(--or-clair);border-radius:2rem;background:rgba(255,255,255,.16);color:#fff;font-size:.78rem;font-weight:700;white-space:nowrap}
+.reveillon-form-inline{display:flex;flex-wrap:wrap;gap:.35rem;flex-basis:100%;margin-top:.5rem}
+.reveillon-form-inline[hidden]{display:none}
+.reveillon-form-inline input,.reveillon-form-inline select{padding:.4rem .6rem;border:1px solid var(--line);border-radius:.6rem;background:var(--paper);color:var(--ink);font-size:.85rem;min-width:0;flex:1 1 8rem}
+.reveillon-form-inline button{padding:.4rem .8rem;border:0;border-radius:.6rem;background:var(--or);color:#2a1d02;font-size:.82rem;font-weight:700}
 </style></head><body>
 <title>Noël à Courseulles</title>
 <meta name="claude:search" content="Carnet de Noël en bord de mer : le menu des quatre jours, les toasts, la liste de courses à cocher et le partage des dépenses. On ajoute les participants et les achats, la page calcule qui doit combien à qui.">
@@ -649,7 +656,6 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
         </article>
       </div>
     </div>
-    <a class="voir-courses" href="#courses">Voir toute la liste de courses →</a>
   </section>
 
   <!-- RECETTES -->
@@ -2094,5 +2100,52 @@ var par=window.auteur?window.auteur():'';if(!par)return;db.doc('menu/'+id).set({
   }
   new MutationObserver(majCellulesCompletes).observe(document.getElementById('menu'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-e','class']});
   majCellulesCompletes();
+})();
+</script>
+<script>
+(function(){
+  var titres=[].slice.call(document.querySelectorAll('#menu .meal h3'));
+  var h3=titres.find(function(el){return el.textContent.trim().toLowerCase().indexOf('réveillon')>=0});
+  if(!h3||!window.claude)return;
+  var meal=h3.closest('.meal'),indexRepas=repasIndex(meal);
+  function repasIndex(m){return [].slice.call(document.querySelectorAll('#menu .meal')).indexOf(m)}
+  if(indexRepas<0)return;
+
+  var entete=document.createElement('div');entete.className='reveillon-entete';
+  var btn=document.createElement('button');btn.type='button';btn.className='reveillon-btn-ajout';btn.textContent='+ Plat';
+  var form=document.createElement('form');form.className='reveillon-form-inline';form.hidden=true;
+  var selCat=document.createElement('select');selCat.setAttribute('aria-label','Catégorie');
+  ['Plat','Entrée','Fromage','Dessert','Apéritif'].forEach(function(c){selCat.add(new Option(c,c))});
+  var inp=document.createElement('input');inp.type='text';inp.maxLength=120;inp.required=true;inp.placeholder='Ex. Huîtres, bûche…';inp.setAttribute('aria-label','Nom du plat pour le réveillon');
+  var sub=document.createElement('button');sub.type='submit';sub.textContent='Ajouter';
+
+  h3.parentNode.insertBefore(entete,h3);
+  form.append(selCat,inp,sub);
+  entete.append(h3,btn,form);
+  btn.onclick=function(){form.hidden=!form.hidden;if(!form.hidden)inp.focus()};
+
+  window.claude.use('db').then(function(db){
+    if(!db)return;
+    form.onsubmit=function(e){
+      e.preventDefault();
+      var texte=inp.value.trim(),par=window.auteur?window.auteur():'';
+      if(!texte||!par)return;
+      var id='menuitem-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      db.doc('menu/'+id).set({
+        repas:indexRepas,
+        categorie:selCat.value,
+        texte:texte,
+        section:selCat.value==='Apéritif',
+        par:par
+      }).then(function(){
+        inp.value='';
+        form.hidden=true;
+        window.noter&&window.noter('a ajouté au réveillon : '+texte);
+      },function(){
+        var sig=document.getElementById('signature');
+        if(sig)sig.textContent='Impossible d’ajouter ce plat. Vérifiez votre connexion et réessayez.';
+      });
+    };
+  });
 })();
 </script></body></html>
