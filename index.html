@@ -1149,33 +1149,41 @@ $('fd').onsubmit=async e=>{
   });
   document.querySelectorAll('#menu .courses dd li').forEach(function(li){var s=document.createElement('span');while(li.firstChild)s.appendChild(li.firstChild);li.appendChild(s)});
   var textes=document.querySelectorAll('#menu .meal h3, #menu .courses dd li > span, #menu .courses dd small, #menu .courses dd > span');
-  var etats=['À prévoir','Commandé','Prêt'];
+  var etats=['À faire','En cours','Prêt'];
   var plats=[].filter.call(document.querySelectorAll('#menu .courses dd, #menu .courses dd li'),function(e){return !e.querySelector('ul')});
   var statuts=plats.map(function(p){
     var b=document.createElement('button');b.type='button';b.className='statut';b.dataset.e=0;b.textContent=etats[0];b.disabled=true;p.appendChild(b);
-    var s=document.createElement('select');s.className='charge';s.disabled=true;s.setAttribute('aria-label','Qui s’en occupe');
-    s.add(new Option('Qui s’en occupe ?',''));[].slice.call(document.getElementById('moi').options,1).forEach(function(o){s.add(new Option(o.value,o.value))});
-    var v=document.createElement('em');v.className='par';p.append(s,v);b.charge=s;b.valide=v;b.par='';return b;
+    var s=document.createElement('details');s.className='charge';s.innerHTML='<summary></summary><div></div>';
+    ['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'].forEach(function(n){
+      var l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=n;c.disabled=true;l.append(c,' '+n);s.lastChild.appendChild(l);
+    });
+    var v=document.createElement('em');v.className='par';p.append(s,v);b.charge=s;b.valide=v;b.par='';resume(s);return b;
   });
+  function choisis(s){return [].map.call(s.querySelectorAll('input:checked'),function(c){return c.value})}
+  function resume(s){var q=choisis(s);s.firstChild.textContent=q.length?q.join(', '):'Qui s’en occupe ?'}
   function montrer(b,n,par){b.dataset.e=n;b.textContent=etats[n];b.par=par||'';b.valide.textContent=n&&b.par?'validé par '+b.par:''}
   function intitule(p){var c=p.cloneNode(true);c.querySelectorAll('.statut,.charge,.par').forEach(function(x){x.remove()});return c.textContent.trim()}
   window.claude.use('db').then(function(db){
     if(!db)return;
     statuts.forEach(function(b,i){
-      var s=b.charge;b.disabled=s.disabled=false;
-      function garder(){return db.doc('plats/p'+i).set({etat:Number(b.dataset.e),par:b.par,charge:s.value})}
-      var charge='';
-      s.onchange=function(){
-        garder().then(function(){charge=s.value;noter('a confié « '+intitule(plats[i])+' » à '+(s.value||'personne'))},function(){s.value=charge});
-      };
+      var s=b.charge;b.disabled=false;
+      s.querySelectorAll('input').forEach(function(c){c.disabled=false;c.onchange=function(){
+        resume(s);
+        db.doc('plats/p'+i).set({qui:choisis(s)},{merge:true}).then(function(){noter((c.checked?'a ajouté ':'a retiré ')+c.value+' pour « '+intitule(plats[i])+' »')},function(){c.checked=!c.checked;resume(s)});
+      }});
       b.onclick=function(){
         var avant=Number(b.dataset.e),ancien=b.par,n=(avant+1)%3;
         montrer(b,n,document.getElementById('moi').value||'Quelqu’un');
-        garder().then(function(){noter('a marqué « '+intitule(plats[i])+' » : '+etats[n])},function(){montrer(b,avant,ancien)});
+        db.doc('plats/p'+i).set({etat:n,par:b.par},{merge:true}).then(function(){noter('a marqué « '+intitule(plats[i])+' » : '+etats[n])},function(){montrer(b,avant,ancien)});
       };
     });
     db.collection('plats').onSnapshot(function(c){
-      c.docs.forEach(function(d){var b=statuts[Number(d.id.slice(1))],x=d.data();if(b&&etats[x.etat]){montrer(b,x.etat,x.par);b.charge.value=x.charge||''}});
+      c.docs.forEach(function(d){
+        var b=statuts[Number(d.id.slice(1))],x=d.data();if(!b)return;
+        montrer(b,etats[x.etat]?x.etat:0,x.par);
+        var q=x.qui||(x.charge?[x.charge]:[]);
+        b.charge.querySelectorAll('input').forEach(function(c){c.checked=q.indexOf(c.value)>=0});resume(b.charge);
+      });
     },function(){});
   });
   window.claude.use('db').then(function(db){
@@ -1209,7 +1217,7 @@ $('fd').onsubmit=async e=>{
 <script>
 (function(){
   var choix=document.getElementById('moi'),base=null;
-  ['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'].forEach(function(n){choix.add(new Option(n,n));document.querySelectorAll('.charge').forEach(function(s){s.add(new Option(n,n))})});
+  ['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'].forEach(function(n){choix.add(new Option(n,n));});
   try{choix.value=localStorage.getItem('moi-noel')||''}catch(e){}
   choix.onchange=function(){try{localStorage.setItem('moi-noel',choix.value)}catch(e){}};
   window.noter=function(quoi){
@@ -1263,4 +1271,64 @@ $('fd').onsubmit=async e=>{
 #journal{list-style:none;padding:0;margin:0}
 #journal li{padding:.55rem 0;border-top:1px solid var(--line);font-size:.92rem}
 </style>
+<style>
+.statut,.statut[data-e="0"],.meal.fete .statut[data-e="0"]{color:#fff;background:#b3262e;border-color:#b3262e}
+.statut[data-e="1"],.meal.fete .statut[data-e="1"]{color:#1d1d1d;background:#f0a030;border-color:#f0a030}
+.statut[data-e="2"]{color:#fff;background:#1d7354;border-color:#1d7354}
+details.charge{font:.85rem var(--body);border:1px solid var(--line);border-radius:14px;padding:.35rem .7rem;max-width:100%}
+details.charge summary{cursor:pointer}
+details.charge div{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .8rem;padding-top:.4rem}
+details.charge label{display:flex;gap:.4rem;align-items:center;min-height:2rem}
+.lien-courses{display:inline-block;margin:.2rem 0 .6rem;padding:.4rem .8rem;border-radius:2rem;font:700 .85rem var(--body);text-decoration:none;color:#fff;background:#b3262e}
+.lien-courses.o{color:#1d1d1d;background:#f0a030}.lien-courses.v{color:#fff;background:#1d7354}
+#plus{margin-top:1rem}#plus form{display:flex;gap:.5rem}
+#plus input[type=text],#plus button{font:1rem var(--body);padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+#plus input[type=text]{flex:1;min-width:0}
+#plus li{display:flex;justify-content:space-between;gap:.6rem;padding:.4rem 0}
+#plus ul{list-style:none;padding:0}
+</style>
+<script>
+(function(){
+  var cles=[['paella','soupe','dessert du 23'],['quiche'],['dîner du 24','apéritif du 24','kir normand'],['réveillon'],['déjeuner de Noël','apéritif du 25','escargots','houmous','fruits de mer'],[],['spaghettis','carbonara','bolognaise'],[]];
+  var articles=[].map.call(document.querySelectorAll('#courses input[type=checkbox]'),function(c){var s=c.parentNode.querySelector('small');return {id:c.id,plat:s?s.textContent:''}});
+  var liens=[];
+  document.querySelectorAll('#menu .meal').forEach(function(m,i){
+    var ids=articles.filter(function(a){return (cles[i]||[]).some(function(k){return a.plat.indexOf(k)>=0})}).map(function(a){return a.id});
+    if(!ids.length)return;
+    var a=document.createElement('a');a.href='#courses';a.className='lien-courses';m.querySelector('h3').after(a);liens.push({a:a,ids:ids});
+  });
+  function colorer(coches){
+    liens.forEach(function(l){
+      var n=l.ids.filter(function(id){return coches[id]}).length,t=l.ids.length;
+      l.a.className='lien-courses'+(n===t?' v':n*2>=t?' o':'');
+      l.a.textContent=(n===t?'✓ Courses faites':n*2>=t?'Courses presque prêtes':'Courses à faire')+' ('+n+'/'+t+')';
+    });
+  }
+  colorer({});
+  var bloc=document.createElement('div');bloc.id='plus';
+  bloc.innerHTML='<h3>Articles ajoutés</h3><form><input type="text" maxlength="60" placeholder="Ajouter un article" aria-label="Ajouter un article"><button>Ajouter</button></form><ul></ul>';
+  document.getElementById('courses').appendChild(bloc);
+  window.claude.use('db').then(function(db){
+    if(!db)return;
+    var champ=bloc.querySelector('input'),ul=bloc.querySelector('ul');
+    bloc.querySelector('form').onsubmit=function(e){
+      e.preventDefault();var nom=champ.value.trim();if(!nom)return;champ.value='';
+      db.doc('courses/x'+Date.now().toString(36)).set({nom:nom,coche:false}).then(function(){noter('a ajouté aux courses : '+nom)},function(){champ.value=nom});
+    };
+    db.collection('courses').onSnapshot(function(s){
+      var coches={};ul.textContent='';
+      s.docs.forEach(function(d){
+        var x=d.data();coches[d.id]=x.coche;
+        if(!x.nom)return;
+        var li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),b=document.createElement('button');
+        c.type='checkbox';c.checked=!!x.coche;c.onchange=function(){db.doc('courses/'+d.id).update({coche:c.checked})};
+        l.append(c,' '+x.nom);b.type='button';b.textContent='Supprimer';
+        b.onclick=function(){if(b.dataset.sur){db.doc('courses/'+d.id).delete().then(function(){noter('a supprimé des courses : '+x.nom)});return}b.dataset.sur=1;b.textContent='Confirmer ?'};
+        li.append(l,b);ul.appendChild(li);
+      });
+      colorer(coches);
+    },function(){});
+  });
+})();
+</script>
 </body></html>
