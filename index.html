@@ -556,7 +556,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
                 </ul>
                 <small>Dans les verres : kir normand au cidre, jus de pomme pour les enfants.</small>
               </dd></div>
-              <div><dt class="label">Entrée</dt><dd>Salade de mâche (1,2 kg), chèvre chaud (4 bûches) et gésiers de canard confits (1,5 kg)</dd></div>
+              <div><dt class="label">Entrée</dt><dd>Salade de mâche (1,2 kg), 32 chèvres chauds (2 par personne) et gésiers de canard confits (1,5 kg)</dd></div>
               <div><dt class="label">Plat</dt><dd>16 Cuisses de canard confites, pommes de terre sautées (6 kg) et haricots verts (5 kg)</dd></div>
               <div><dt class="label">Salade</dt><dd>Salade verte croquante (2 salades)</dd></div>
               <div><dt class="label">Fromage</dt><dd>Plateau de fromages fins (1,2 kg : Brillat-Savarin, Comté affiné, Roquefort)</dd></div>
@@ -962,140 +962,261 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 
   <section class="part" id="petitdej" hidden>
     <h2>Petit-déjeuner</h2>
-    <p class="intro">Répartition des provisions pour les matins du séjour entre les deux hébergements. Attribuez chaque élément à qui s'en charge.</p>
+    <p class="intro">Répartition des provisions pour les matins du séjour entre les deux hébergements. Vous pouvez ajouter, modifier, supprimer des articles et indiquer qui s'en charge.</p>
 
     <div class="meals" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
       <article class="meal" style="padding:1.1rem; background:var(--paper); border:1.5px solid var(--or); border-radius:1.25rem;">
         <h3 style="background:var(--sapin); color:#fff; padding:.8rem; border-radius:.8rem; margin-top:0; font-size:1.2rem;">🏡 Airbnb (7 personnes)</h3>
-        <div class="petitdej-items">
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Pain :</strong> 5 baguettes par jour / pains de campagne</div>
-            <div class="petitdej-charge-wrap" data-key="airbnb-pain"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Brioches :</strong> 2 brioches</div>
-            <div class="petitdej-charge-wrap" data-key="airbnb-brioches"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Beurre :</strong> 2 plaques de 250g (demi-sel et doux)</div>
-            <div class="petitdej-charge-wrap" data-key="airbnb-beurre"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Tartinades :</strong> 2 pots de confiture, 1 pot de pâte à tartiner</div>
-            <div class="petitdej-charge-wrap" data-key="airbnb-tartinades"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Boissons chaudes :</strong> Café moulu, thé, chocolat en poudre (1 kg)</div>
-            <div class="petitdej-charge-wrap" data-key="airbnb-boissons"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Lait & Jus :</strong> 6 litres de lait, 6 bouteilles de jus de fruits</div>
-            <div class="petitdej-charge-wrap" data-key="airbnb-lait"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Céréales & Yaourts :</strong> 2 paquets, 2 packs de yaourts</div>
-            <div class="petitdej-charge-wrap" data-key="airbnb-cereales"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Frais :</strong> 15 œufs, 2 kg de fruits de saison</div>
-            <div class="petitdej-charge-wrap" data-key="airbnb-frais"></div>
-          </div>
-        </div>
+        <div id="petitdej-airbnb-items" class="petitdej-items"></div>
+        <form class="petitdej-add-form" data-house="airbnb" style="margin-top:1rem; display:flex; gap:.4rem; flex-wrap:wrap;">
+          <input type="text" placeholder="Article (ex. Jus d'orange)" maxlength="100" required style="flex:1; padding:.4rem .6rem; border:1px solid var(--line); border-radius:.5rem;">
+          <input type="text" placeholder="Quantité / détail" maxlength="120" style="flex:1; padding:.4rem .6rem; border:1px solid var(--line); border-radius:.5rem;">
+          <button type="submit" style="padding:.4rem .8rem; border:0; border-radius:.5rem; background:var(--sapin); color:#fff; font-weight:700;">+ Ajouter</button>
+        </form>
       </article>
 
       <article class="meal" style="padding:1.1rem; background:var(--paper); border:1.5px solid var(--or); border-radius:1.25rem;">
         <h3 style="background:var(--nuit); color:#fff; padding:.8rem; border-radius:.8rem; margin-top:0; font-size:1.2rem;">🏠 Rue de la Cohorte (9 personnes)</h3>
-        <div class="petitdej-items">
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Pain :</strong> 7 baguettes par jour / pains de campagne</div>
-            <div class="petitdej-charge-wrap" data-key="cohorte-pain"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Brioches :</strong> 2 brioches</div>
-            <div class="petitdej-charge-wrap" data-key="cohorte-brioches"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Beurre :</strong> 3 plaques de 250g (demi-sel et doux)</div>
-            <div class="petitdej-charge-wrap" data-key="cohorte-beurre"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Tartinades :</strong> 3 pots de confiture, 1 pot de pâte à tartiner</div>
-            <div class="petitdej-charge-wrap" data-key="cohorte-tartinades"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Boissons chaudes :</strong> Café moulu, thé, chocolat en poudre (1 kg)</div>
-            <div class="petitdej-charge-wrap" data-key="cohorte-boissons"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Lait & Jus :</strong> 8 litres de lait, 8 bouteilles de jus de fruits</div>
-            <div class="petitdej-charge-wrap" data-key="cohorte-lait"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Céréales & Yaourts :</strong> 3 paquets, 3 packs de yaourts</div>
-            <div class="petitdej-charge-wrap" data-key="cohorte-cereales"></div>
-          </div>
-          <div style="padding:.6rem 0; border-top:1px solid var(--line);">
-            <div style="margin-bottom:.3rem; font-size:.9rem;"><strong>Frais :</strong> 20 œufs, 3 kg de fruits de saison</div>
-            <div class="petitdej-charge-wrap" data-key="cohorte-frais"></div>
-          </div>
-        </div>
+        <div id="petitdej-cohorte-items" class="petitdej-items"></div>
+        <form class="petitdej-add-form" data-house="cohorte" style="margin-top:1rem; display:flex; gap:.4rem; flex-wrap:wrap;">
+          <input type="text" placeholder="Article (ex. Lait d'amande)" maxlength="100" required style="flex:1; padding:.4rem .6rem; border:1px solid var(--line); border-radius:.5rem;">
+          <input type="text" placeholder="Quantité / détail" maxlength="120" style="flex:1; padding:.4rem .6rem; border:1px solid var(--line); border-radius:.5rem;">
+          <button type="submit" style="padding:.4rem .8rem; border:0; border-radius:.5rem; background:var(--nuit); color:#fff; font-weight:700;">+ Ajouter</button>
+        </form>
       </article>
     </div>
   </section>
   <script>
   (function(){
-    if(!window.claude)return;
-    window.claude.use('db').then(function(db){
-      if(!db)return;
-      document.querySelectorAll('.petitdej-charge-wrap').forEach(function(wrap){
-        var key=wrap.dataset.key;
-        var s=document.createElement('details');s.className='charge';s.style.width='100%';s.innerHTML='<summary></summary><div></div>';
-        ['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'].forEach(function(n){
-          var l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=n;l.append(c,' '+n);s.lastChild.appendChild(l);
-        });
-        var okBtn=document.createElement('button');
-        okBtn.type='button';
-        okBtn.textContent='✓ OK';
-        okBtn.style.marginTop='.5rem';
-        okBtn.style.padding='.4rem .9rem';
-        okBtn.style.border='0';
-        okBtn.style.borderRadius='2rem';
-        okBtn.style.background='var(--sea, #1f6a5c)';
-        okBtn.style.color='#fff';
-        okBtn.style.fontWeight='700';
-        okBtn.style.gridColumn='1 / -1';
-        okBtn.style.justifySelf='end';
-        okBtn.onclick=function(e){e.preventDefault();s.open=false};
-        s.lastChild.appendChild(okBtn);
-        var v=document.createElement('em');v.className='par';
-        wrap.append(s,v);
-        function resume(s){var q=[].map.call(s.querySelectorAll('input:checked'),function(c){return c.value});s.firstChild.textContent=q.length?'S’en occupe : '+q.join(', '):'Qui s’en occupe ?'}
-        resume(s);
+    var defaultItems = {
+      airbnb: [
+        {id: 'airbnb-pain', titre: 'Pain', detail: '5 baguettes par jour / pains de campagne'},
+        {id: 'airbnb-brioches', titre: 'Brioches', detail: '2 brioches'},
+        {id: 'airbnb-beurre', titre: 'Beurre', detail: '2 plaques de 250g (demi-sel et doux)'},
+        {id: 'airbnb-tartinades', titre: 'Tartinades', detail: '2 pots de confiture, 1 pot de pâte à tartiner'},
+        {id: 'airbnb-boissons', titre: 'Boissons chaudes', detail: 'Café moulu, thé, chocolat en poudre (1 kg)'},
+        {id: 'airbnb-lait', titre: 'Lait & Jus', detail: '6 litres de lait, 6 bouteilles de jus de fruits'},
+        {id: 'airbnb-cereales', titre: 'Céréales & Yaourts', detail: '2 paquets, 2 packs de yaourts'},
+        {id: 'airbnb-frais', titre: 'Frais', detail: '15 œufs, 2 kg de fruits de saison'}
+      ],
+      cohorte: [
+        {id: 'cohorte-pain', titre: 'Pain', detail: '7 baguettes par jour / pains de campagne'},
+        {id: 'cohorte-brioches', titre: 'Brioches', detail: '2 brioches'},
+        {id: 'cohorte-beurre', titre: 'Beurre', detail: '3 plaques de 250g (demi-sel et doux)'},
+        {id: 'cohorte-tartinades', titre: 'Tartinades', detail: '3 pots de confiture, 1 pot de pâte à tartiner'},
+        {id: 'cohorte-boissons', titre: 'Boissons chaudes', detail: 'Café moulu, thé, chocolat en poudre (1 kg)'},
+        {id: 'cohorte-lait', titre: 'Lait & Jus', detail: '8 litres de lait, 8 bouteilles de jus de fruits'},
+        {id: 'cohorte-cereales', titre: 'Céréales & Yaourts', detail: '3 paquets, 3 packs de yaourts'},
+        {id: 'cohorte-frais', titre: 'Frais', detail: '20 œufs, 3 kg de fruits de saison'}
+      ]
+    };
 
-        s.querySelectorAll('input').forEach(function(c){
-          c.onchange=function(){
-            var par=window.auteur?window.auteur():'';
-            if(!par){c.checked=!c.checked;resume(s);return}
-            resume(s);
-            var qui=[].map.call(s.querySelectorAll('input:checked'),function(el){return el.value});
-            db.doc('petitdej_items/'+key).set({qui:qui,par:par},{merge:true}).then(function(){
-              window.noter&&window.noter('a mis à jour la responsabilité d’un article de petit-déj');
-            },function(){
-              c.checked=!c.checked;resume(s);
-              document.getElementById('signature').textContent='Impossible d’enregistrer. Vérifiez votre connexion et réessayez.';
-            });
-          };
-        });
+    var noms=['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'];
 
-        db.doc('petitdej_items/'+key).onSnapshot(function(d){
-          if(!d.exists)return;
-          var x=d.data(),qui=x.qui||[];
-          s.querySelectorAll('input').forEach(function(c){c.checked=qui.indexOf(c.value)>=0});
-          resume(s);
-          if(x.par)v.textContent='Par '+x.par;
-        },function(){});
+    function renderHouse(house, containerId){
+      var container = document.getElementById(containerId);
+      if(!container) return;
+      container.innerHTML = '';
+
+      var items = defaultItems[house];
+      try {
+        var savedCustom = JSON.parse(localStorage.getItem('petitdej-custom-'+house) || 'null');
+        if(savedCustom && Array.isArray(savedCustom)) items = savedCustom;
+      } catch(e){}
+
+      items.forEach(function(item, idx){
+        var row = document.createElement('div');
+        row.style.cssText = 'padding:.6rem 0; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:.4rem; align-items:center;';
+
+        var topDiv = document.createElement('div');
+        topDiv.style.cssText = 'flex:1; min-width:0;';
+        topDiv.innerHTML = '<div style="margin-bottom:.2rem; font-size:.9rem;"><strong>'+item.titre+' :</strong> '+item.detail+'</div>';
+
+        var chargeWrap = document.createElement('div');
+        chargeWrap.className = 'petitdej-charge-wrap';
+        chargeWrap.dataset.key = house + '-' + (item.id || idx);
+
+        var modBtn = document.createElement('button');
+        modBtn.type = 'button';
+        modBtn.className = 'course-action';
+        modBtn.textContent = 'Modifier';
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'course-action';
+        delBtn.textContent = 'Supprimer';
+
+        var editForm = document.createElement('form');
+        editForm.hidden = true;
+        editForm.className = 'course-edit';
+        editForm.style.cssText = 'flex-basis:100%; display:flex; gap:.4rem; margin-top:.4rem; flex-wrap:wrap;';
+        var inpT = document.createElement('input'); inpT.type = 'text'; inpT.value = item.titre; inpT.required = true; inpT.placeholder = 'Titre'; inpT.style.flex = '1';
+        var inpD = document.createElement('input'); inpD.type = 'text'; inpD.value = item.detail; inpD.placeholder = 'Détail'; inpD.style.flex = '1';
+        var subE = document.createElement('button'); subE.type = 'submit'; subE.textContent = 'Enregistrer'; subE.style.cssText = 'padding:.3rem .8rem; background:var(--night); color:#fff; border:0; border-radius:.5rem; font-weight:700;';
+        var canE = document.createElement('button'); canE.type = 'button'; canE.textContent = 'Annuler'; canE.className = 'course-action';
+        editForm.append(inpT, inpD, subE, canE);
+
+        modBtn.onclick = function(){ editForm.hidden = !editForm.hidden; };
+        canE.onclick = function(){ editForm.hidden = true; };
+        editForm.onsubmit = function(e){
+          e.preventDefault();
+          var par = window.auteur ? window.auteur() : '';
+          if(!par) return;
+          var nt = inpT.value.trim(), nd = inpD.value.trim();
+          if(!nt) return;
+          item.titre = nt; item.detail = nd;
+          try {
+            localStorage.setItem('petitdej-custom-'+house, JSON.stringify(items));
+          } catch(e){}
+          renderHouse(house, containerId);
+          window.noter && window.noter('a modifié un article de petit-déj : '+nt);
+        };
+
+        delBtn.onclick = function(){
+          var par = window.auteur ? window.auteur() : '';
+          if(!par) return;
+          if(delBtn.dataset.sur){
+            items.splice(idx, 1);
+            try {
+              localStorage.setItem('petitdej-custom-'+house, JSON.stringify(items));
+            } catch(e){}
+            renderHouse(house, containerId);
+            window.noter && window.noter('a supprimé un article de petit-déj : '+item.titre);
+          } else {
+            delBtn.dataset.sur = '1';
+            delBtn.textContent = 'Confirmer ?';
+            setTimeout(function(){ delete delBtn.dataset.sur; delBtn.textContent = 'Supprimer'; }, 4000);
+          }
+        };
+
+        topDiv.append(chargeWrap);
+        row.append(topDiv, modBtn, delBtn, editForm);
+        container.append(row);
+
+        initChargeWidget(chargeWrap, chargeWrap.dataset.key);
       });
+    }
+
+    function initChargeWidget(wrap, key){
+      var s=document.createElement('details');s.className='charge';s.style.width='100%';s.innerHTML='<summary>Qui s’en occupe ?</summary><div></div>';
+      noms.forEach(function(n){
+        var l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=n;l.append(c,' '+n);s.lastChild.appendChild(l);
+      });
+      var okBtn=document.createElement('button');
+      okBtn.type='button';
+      okBtn.textContent='✓ OK';
+      okBtn.style.marginTop='.5rem';
+      okBtn.style.padding='.4rem .9rem';
+      okBtn.style.border='0';
+      okBtn.style.borderRadius='2rem';
+      okBtn.style.background='var(--sea, #1f6a5c)';
+      okBtn.style.color='#fff';
+      okBtn.style.fontWeight='700';
+      okBtn.style.gridColumn='1 / -1';
+      okBtn.style.justifySelf='end';
+      okBtn.onclick=function(e){e.preventDefault();s.open=false};
+      s.lastChild.appendChild(okBtn);
+      var v=document.createElement('em');v.className='par';
+      wrap.append(s,v);
+
+      function resume(s){
+        var q=[].map.call(s.querySelectorAll('input:checked'),function(c){return c.value});
+        var sum=s.querySelector('summary');
+        if(sum) sum.textContent=q.length?'S’en occupe : '+q.join(', '):'Qui s’en occupe ?';
+      }
+
+      try {
+        var localData = JSON.parse(localStorage.getItem('petitdej-local') || '{}');
+        if(localData[key] && Array.isArray(localData[key].qui)){
+          s.querySelectorAll('input').forEach(function(c){c.checked=localData[key].qui.indexOf(c.value)>=0});
+          if(localData[key].par) v.textContent='Par '+localData[key].par;
+        }
+      } catch(e) {}
+      resume(s);
+
+      s.querySelectorAll('input').forEach(function(c){
+        c.onchange=function(){
+          var par=window.auteur?window.auteur():'';
+          if(!par){
+            c.checked=!c.checked;
+            resume(s);
+            alert("⚠️ Veuillez d'abord choisir votre prénom en haut de la page (dans 'Je suis') avant de vous inscrire !");
+            var selectMoi=document.getElementById('moi');
+            if(selectMoi) selectMoi.scrollIntoView({behavior:'smooth', block:'center'});
+            return;
+          }
+          resume(s);
+          var qui=[].map.call(s.querySelectorAll('input:checked'),function(el){return el.value});
+
+          try {
+            var localData = JSON.parse(localStorage.getItem('petitdej-local') || '{}');
+            localData[key] = {qui: qui, par: par};
+            localStorage.setItem('petitdej-local', JSON.stringify(localData));
+          } catch(e) {}
+          v.textContent='Par '+par;
+
+          if(window.claude && window.claude.use){
+            window.claude.use().then(function(db){
+              if(db){
+                db.doc('menu/petitdej-'+key).set({qui:qui,par:par},{merge:true}).then(function(){
+                  window.noter&&window.noter('a mis à jour la responsabilité d’un article de petit-déj');
+                }).catch(function(err){console.error(err);});
+              }
+            }).catch(function(){});
+          }
+        };
+      });
+
+      if(window.claude && window.claude.use){
+        window.claude.use().then(function(db){
+          if(db){
+            db.doc('menu/petitdej-'+key).onSnapshot(function(d){
+              if(!d.exists)return;
+              var x=d.data(),qui=x.qui||[];
+              s.querySelectorAll('input').forEach(function(c){c.checked=qui.indexOf(c.value)>=0});
+              resume(s);
+              if(x.par)v.textContent='Par '+x.par;
+            },function(){});
+          }
+        }).catch(function(){});
+      }
+    }
+
+    document.querySelectorAll('.petitdej-add-form').forEach(function(form){
+      form.onsubmit = function(e){
+        e.preventDefault();
+        var par = window.auteur ? window.auteur() : '';
+        if(!par) return;
+        var house = form.dataset.house;
+        var inputs = form.querySelectorAll('input');
+        var titre = inputs[0].value.trim();
+        var detail = inputs[1].value.trim();
+        if(!titre) return;
+        var items = defaultItems[house];
+        try {
+          var savedCustom = JSON.parse(localStorage.getItem('petitdej-custom-'+house) || 'null');
+          if(savedCustom && Array.isArray(savedCustom)) items = savedCustom;
+        } catch(e){}
+        items.push({id: 'custom-'+Date.now(), titre: titre, detail: detail});
+        try {
+          localStorage.setItem('petitdej-custom-'+house, JSON.stringify(items));
+        } catch(e){}
+        inputs[0].value = '';
+        inputs[1].value = '';
+        renderHouse(house, 'petitdej-'+house+'-items');
+        window.noter && window.noter('a ajouté un article de petit-déj : '+titre);
+      };
     });
+
+    if(document.readyState==='loading'){
+      document.addEventListener('DOMContentLoaded', function(){
+        renderHouse('airbnb', 'petitdej-airbnb-items');
+        renderHouse('cohorte', 'petitdej-cohorte-items');
+      });
+    } else {
+      renderHouse('airbnb', 'petitdej-airbnb-items');
+      renderHouse('cohorte', 'petitdej-cohorte-items');
+    }
   })();
   </script>
 
@@ -1202,6 +1323,12 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Saucisses de Toulouse, 16 (environ 2,5 kg)", "saucisses lentilles"]
     ]],
     ["Fruits et légumes", [
+      ["Endives, 3 kg", "entrée du 23 (salade endives, pomme, noix)"],
+      ["Pommes pour salade d'endives, 8", "entrée du 23"],
+      ["Salades vertes pour quiches, 3", "déjeuner du 24"],
+      ["Mâche, 1,2 kg", "dîner du 24"],
+      ["Salade verte croquante, 2", "dîner du 24"],
+      ["Salade pour rouleaux de printemps", "apéritif du 24"],
       ["Tomates et avocats, 2 kg", "salades composées"],
       ["Carottes, 4 kg", "rouleaux de printemps, houmous, bolognaise, saucisses lentilles"],
       ["Pommes de terre, 6 kg", "dîner du 24"],
@@ -1209,23 +1336,21 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
       ["Ail, 3 têtes", "pommes de terre, saucisses lentilles"],
       ["Échalotes et persil plat, 500 g", "vinaigrettes, poissons et fruits de mer"],
       ["Citrons, 16", "apéritifs, fruits de mer"],
-      ["Mâche, 1,2 kg", "dîner du 24"],
-      ["Salades vertes, 8", "24 midi, 24 soir, 25 soir, rouleaux de printemps"],
       ["Haricots verts, 5 kg (frais ou surgelés)", "dîner du 24, déjeuner de Noël"],
       ["Pommes, 12", "apéritifs"],
       ["Concombres, 4", "houmous"],
       ["Clémentines, 4 kg, et fruits de saison", "dessert du 23"],
-      ["Ciboulette, aneth, persil, menthe", "apéritifs, haricots, pommes de terre"],
-      ["Endives, 3 kg", "salade d’endives"],
-      ["Pommes pour la salade, 8", "salade d’endives"]
+      ["Ciboulette, aneth, persil, menthe", "apéritifs, haricots, pommes de terre"]
     ]],
     ["Crémerie", [
-      ["Plateau de fromages variés (comté, camembert, roquefort, chèvre, pont-l'évêque), 4,5 kg", "4 repas pour 16"],
+      ["Plateau de fromages affinés (Comté, Chèvre cendré, Camembert au lait cru), 1,2 kg", "dîner du 23"],
+      ["Plateau de fromages (Saint-Nectaire, Cantal, Reblochon), 1 kg", "déjeuner du 24"],
+      ["Plateau de fromages fins (Brillat-Savarin, Comté affiné, Roquefort), 1,2 kg", "dîner du 24"],
+      ["Plateau de fromages de fête (Époisses, Comté affiné, Valençay, Beaufort), 1,2 kg", "déjeuner de Noël"],
+      ["32 chèvres chauds", "dîner du 24"],
       ["Camemberts, 4", "apéritif du 25"],
-      ["Bûches de chèvre, 4", "dîner du 24"],
       ["Crème fraîche, 2,5 l", "5 quiches pour 16"],
       ["Œufs, 40", "5 quiches, gougères, dorure"],
-      ["Œufs, 16 de plus", "si carbonara"],
       ["Beurre demi-sel, 1 kg, et beurre doux, 500 g", "tous les repas"],
       ["Lait, 1,5 l", "5 quiches pour 16"],
       ["Comté râpé, 800 g", "gougères, quiches"],
@@ -1939,7 +2064,46 @@ $('fd').onsubmit=async e=>{
     });
   }
   plats.forEach(function(p,i){
-    creer('p'+i,p,(carte[i]||'').split(',').map(function(id){return 'c-'+id}).filter(function(id){return document.getElementById(id)}));
+    var initiaux=(carte[i]||'').split(',').map(function(id){return 'c-'+id}).filter(function(id){return document.getElementById(id)});
+    var txt = p.textContent.toLowerCase();
+
+    if(txt.indexOf('quiche')>=0){
+      for(var r=0; r<rayons.length; r++){
+        for(var c=0; c<rayons[r][1].length; c++){
+          var detail = (rayons[r][1][c][1]||'').toLowerCase();
+          if(detail.indexOf('quiche')>=0){
+            var id = 'c-'+r+'-'+c;
+            if(document.getElementById(id) && initiaux.indexOf(id)<0) initiaux.push(id);
+          }
+        }
+      }
+    }
+
+    if(txt.indexOf('fromage')>=0 || txt.indexOf('plateau')>=0 || txt.indexOf('comté')>=0 || txt.indexOf('camembert')>=0 || txt.indexOf('saint-nectaire')>=0 || txt.indexOf('brillat')>=0 || txt.indexOf('époisses')>=0){
+      for(var r=0; r<rayons.length; r++){
+        for(var c=0; c<rayons[r][1].length; c++){
+          var nomItem = rayons[r][1][c][0].toLowerCase();
+          if(nomItem.indexOf('fromage')>=0 || nomItem.indexOf('comté')>=0 || nomItem.indexOf('camembert')>=0 || nomItem.indexOf('saint-nectaire')>=0 || nomItem.indexOf('brillat')>=0 || nomItem.indexOf('époisses')>=0 || nomItem.indexOf('chèvres chauds')>=0){
+            var id = 'c-'+r+'-'+c;
+            if(document.getElementById(id) && initiaux.indexOf(id)<0) initiaux.push(id);
+          }
+        }
+      }
+    }
+
+    if(txt.indexOf('salade')>=0 || txt.indexOf('endives')>=0 || txt.indexOf('mâche')>=0){
+      for(var r=0; r<rayons.length; r++){
+        for(var c=0; c<rayons[r][1].length; c++){
+          var nomItem = rayons[r][1][c][0].toLowerCase();
+          if(nomItem.indexOf('salade')>=0 || nomItem.indexOf('endives')>=0 || nomItem.indexOf('mâche')>=0){
+            var id = 'c-'+r+'-'+c;
+            if(document.getElementById(id) && initiaux.indexOf(id)<0) initiaux.push(id);
+          }
+        }
+      }
+    }
+
+    creer('p'+i, p, initiaux);
   });
   function ajouts(){
     document.querySelectorAll('#menu .menu-row-added, #menu .courses dd, #menu .courses dd li').forEach(function(row){
