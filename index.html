@@ -2026,10 +2026,20 @@ $('fd').onsubmit=async e=>{
     var node = span.firstChild;
     return node ? node.textContent.trim() : span.textContent.trim();
   }
+  var savedLocalIng = {};
+  try { savedLocalIng = JSON.parse(localStorage.getItem("courses-noel-ing") || "{}") || {}; } catch (e) { savedLocalIng = {}; }
+
   function enregistrer(id,patch,trace){
-    var par=window.auteur?window.auteur():'';if(!par||!base)return false;
+    var par=window.auteur?window.auteur():'';
+    if(patch.coche !== undefined){
+      savedLocalIng[id] = patch.coche;
+      try { localStorage.setItem("courses-noel-ing", JSON.stringify(savedLocalIng)); } catch (e) {}
+    }
+    if(!docs[id]) docs[id] = {};
+    Object.assign(docs[id], patch);
+    if(!par||!base) return true;
     patch.par=par;
-    base.doc('courses/'+id).set(patch,{merge:true}).then(function(){window.noter&&window.noter(trace)},function(){dire('Impossible d’enregistrer. Vérifiez votre connexion et réessayez.');peindre(true)});
+    base.doc('courses/'+id).set(patch,{merge:true}).then(function(){window.noter&&window.noter(trace)},function(){dire('Connexion limitée : enregistré localement.');peindre(true)});
     return true;
   }
   function creer(cle,p,initiaux){
@@ -2039,35 +2049,55 @@ $('fd').onsubmit=async e=>{
     form.onsubmit=function(e){
       e.preventDefault();var nom=champ.value.trim();if(!nom)return;
       var id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-      if(enregistrer(id,{nom:nom,coche:false,plat:cle},'a ajouté aux courses : '+nom))champ.value='';
+      docs[id] = {nom: nom, coche: false, plat: cle};
+      enregistrer(id,{nom:nom,coche:false,plat:cle},'a ajouté aux courses : '+nom);
+      champ.value='';
+      peindre(true);
     };
     blocs.set(cle,{p:p,titre:titre,liste:liste,initiaux:initiaux});
   }
   function ligne(a){
     var row=el('div','ing-ligne'),label=el('label'),c=el('input'),texte=el('span',null,a.nom);
-    c.type='checkbox';c.checked=a.coche;c.disabled=!base;label.append(c,texte);row.appendChild(label);
-    c.onchange=function(){if(!enregistrer(a.id,{coche:c.checked},(c.checked?'a coché : ':'a décoché : ')+a.nom))c.checked=!c.checked};
+    c.type='checkbox';
+    c.checked=!!a.coche;
+    c.disabled=false;
+    label.append(c,texte);row.appendChild(label);
+    c.onchange=function(){
+      a.coche = c.checked;
+      enregistrer(a.id,{coche:c.checked},(c.checked?'a coché : ':'a décoché : ')+a.nom);
+      peindre(true);
+    };
     var modifier=el('button',null,'✎'),retirer=el('button',null,'✕');modifier.type=retirer.type='button';
     modifier.setAttribute('aria-label','Modifier '+a.nom);retirer.setAttribute('aria-label','Retirer '+a.nom);
     modifier.onclick=function(){
       var f=el('form'),i=el('input'),ok=el('button',null,'OK');i.type='text';i.maxLength=120;i.required=true;i.value=a.nom;i.setAttribute('aria-label','Ingrédient');f.append(i,ok);
       row.replaceChildren(f);i.focus();
       i.onkeydown=function(e){if(e.key==='Escape'){i.blur();peindre(true)}};
-      f.onsubmit=function(e){e.preventDefault();var n=i.value.trim();if(!n)return;if(n===a.nom||enregistrer(a.id,{nom:n},'a modifié les courses : '+a.nom+' devient '+n)){i.blur();peindre(true)}};
+      f.onsubmit=function(e){e.preventDefault();var n=i.value.trim();if(!n)return;a.nom=n;enregistrer(a.id,{nom:n},'a modifié les courses : '+a.nom+' devient '+n);i.blur();peindre(true)};
     };
     retirer.onclick=function(){
       if(!retirer.dataset.sur){retirer.dataset.sur=1;retirer.textContent='✓';retirer.style.color='var(--red)';retirer.setAttribute('aria-label','Confirmer le retrait de '+a.nom);setTimeout(function(){delete retirer.dataset.sur;retirer.textContent='✕';retirer.style.color=''},4000);return}
+      a.supprime = true;
       enregistrer(a.id,{supprime:true},'a supprimé des courses : '+a.nom);
+      peindre(true);
     };
     row.append(modifier,retirer);return row;
   }
   function peindre(force){
     blocs.forEach(function(b,cle){
       var ids=b.initiaux.concat(Object.keys(docs).filter(function(id){return docs[id].plat===cle}));
-      var articles=ids.map(function(id){var x=docs[id]||{};return {id:id,nom:x.nom||nomOrigine(id),coche:!!x.coche,supprime:!!x.supprime}}).filter(function(a){return a.nom&&!a.supprime});
+      var articles=ids.map(function(id){
+        var x=docs[id]||{};
+        var localCoche = savedLocalIng[id] !== undefined ? savedLocalIng[id] : !!x.coche;
+        return {id:id,nom:x.nom||nomOrigine(id),coche:localCoche,supprime:!!x.supprime};
+      }).filter(function(a){return a.nom&&!a.supprime});
       var n=articles.filter(function(a){return a.coche}).length,t=articles.length;
       b.p.classList.toggle('ok',t>0&&n===t);b.p.classList.toggle('moyen',n>0&&n<t);
       b.titre.textContent=!t?'Courses : ajouter':(n===t?'✓ Courses faites ':'Courses ')+n+'/'+t;
+      if(!force&&b.liste.contains(document.activeElement)&&document.activeElement.type==='text')return;
+      b.liste.replaceChildren.apply(b.liste,articles.map(ligne));
+    });
+  }
       if(!force&&b.liste.contains(document.activeElement)&&document.activeElement.type==='text')return;
       b.liste.replaceChildren.apply(b.liste,articles.map(ligne));
     });
