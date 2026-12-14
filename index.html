@@ -1333,9 +1333,23 @@ $('fd').onsubmit=async e=>{
   var statuts=plats.map(function(p){
     var b=document.createElement('button');b.type='button';b.className='statut';b.dataset.e=0;b.textContent=etats[0];b.disabled=true;p.appendChild(b);
     var s=document.createElement('details');s.className='charge';s.innerHTML='<summary></summary><div></div>';
-    ['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'].forEach(function(n){
+['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'].forEach(function(n){
       var l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=n;c.disabled=true;l.append(c,' '+n);s.lastChild.appendChild(l);
     });
+    var okBtn=document.createElement('button');
+    okBtn.type='button';
+    okBtn.textContent='✓ OK';
+    okBtn.style.marginTop='.5rem';
+    okBtn.style.padding='.4rem .9rem';
+    okBtn.style.border='0';
+    okBtn.style.borderRadius='2rem';
+    okBtn.style.background='var(--sea, #1f6a5c)';
+    okBtn.style.color='#fff';
+    okBtn.style.fontWeight='700';
+    okBtn.style.gridColumn='1 / -1';
+    okBtn.style.justifySelf='end';
+    okBtn.onclick=function(){s.open=false};
+    s.lastChild.appendChild(okBtn);
     var v=document.createElement('em');v.className='par';p.append(s,v);b.charge=s;b.valide=v;b.par='';resume(s);return b;
   });
   function choisis(s){return [].map.call(s.querySelectorAll('input:checked'),function(c){return c.value})}
