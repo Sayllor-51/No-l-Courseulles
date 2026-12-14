@@ -1,0 +1,1266 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Configuration Firebase
+var firebaseConfig = {
+  apiKey: "AIzaSyBkLFRNXlVYQn0tW0LJ-fm_Smj8rsNQ0gw",
+  authDomain: "noel-a-courseulles.firebaseapp.com",
+  projectId: "noel-a-courseulles",
+  storageBucket: "noel-a-courseulles.firebasestorage.app",
+  messagingSenderId: "248076301915",
+  appId: "1:248076301915:web:838a92e7be28e7b48bb17e"
+};
+// Ne rien modifier en dessous
+(function(){
+  var base=null;
+  if(firebaseConfig.apiKey!=="A_REMPLACER"){
+    firebase.initializeApp(firebaseConfig);
+    base=firebase.firestore();
+    var noms=['Marie','Malo','Julie','Chloé','Marielle','Laurent','Alexandre','Sara','Pierre-Emmanuel','Roudy','Ethan','Evangéline','Elinoam'];
+    base.collection('personnes').get({source:'server'}).then(function(s){
+      if(s.empty)noms.forEach(function(n,i){base.doc('personnes/p'+(100+i)).set({nom:n,cree:i+1})});
+    }).catch(function(){});
+  }
+  window.claude={use:function(){return Promise.resolve(base)}};
+})();
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Noël à Courseulles</title>
+<meta name="claude:search" content="Carnet de Noël en bord de mer : le menu des quatre jours, les toasts, la liste de courses à cocher et le partage des dépenses. On ajoute les participants et les achats, la page calcule qui doit combien à qui.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Mulish:wght@400;600;700&display=swap">
+<style>
+/* Layout : carnet de Noël en bord de mer. Grand bandeau de port la nuit, schéma des 4 jours,
+   un jour par section avec une carte illustrée par repas (fêtes sur fond marine),
+   puis les recettes des toasts et la liste de courses à cocher. */
+:root {
+  --bg: #eaf1f3;
+  --paper: #fbfdfd;
+  --ink: #12303a;
+  --muted: #55717a;
+  --sea: #1f6f7d;
+  --buoy: #c2413a;
+  --brass: #9a7528;
+  --line: #cbdadd;
+  --med: #d6e7ea;
+  --night: #12303a;
+  --night-2: #1b4350;
+  --night-ink: #eef5f6;
+  --night-muted: #a9c3c9;
+  --night-brass: #e0bf74;
+  --night-line: #2d5562;
+  --display: "Bodoni Moda", "Didot", "Times New Roman", serif;
+  --body: "Mulish", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1f27; --paper: #132c36; --ink: #e6f0f1; --muted: #93aeb5; --sea: #6fc3cf;
+    --buoy: #ef7b6c; --brass: #d9b76a; --line: #24434e; --med: #1d404c;
+    --night: #071419; --night-2: #0f2a33; --night-ink: #eef5f6; --night-muted: #a9c3c9; --night-brass: #e0bf74; --night-line: #24434e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1f27; --paper: #132c36; --ink: #e6f0f1; --muted: #93aeb5; --sea: #6fc3cf;
+  --buoy: #ef7b6c; --brass: #d9b76a; --line: #24434e; --med: #1d404c;
+  --night: #071419; --night-2: #0f2a33; --night-ink: #eef5f6; --night-muted: #a9c3c9; --night-brass: #e0bf74; --night-line: #24434e;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 1rem; line-height: 1.55; }
+.wrap { max-width: 62rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 500; text-wrap: balance; margin: 0; }
+h1, h2, h3, h4, .courses dd, .dow { font-optical-sizing: none; font-variation-settings: "opsz" 9; }
+.label { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+svg.ico { width: 1.1rem; height: 1.1rem; flex: none; }
+a { color: inherit; }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--buoy); outline-offset: 2px; }
+
+/* Bandeau */
+.hero { background: linear-gradient(var(--night), var(--night-2)); color: var(--night-ink); }
+.hero .wrap { padding-block: 3rem 0; display: flex; flex-direction: column; align-items: center; gap: .7rem; text-align: center; }
+.hero .label { color: var(--night-brass); }
+.hero h1 { font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1; font-style: italic; }
+.hero h1 span { display: block; font-style: normal; font-size: .42em; letter-spacing: .04em; margin-bottom: .3rem; color: var(--night-muted); }
+.hero p { margin: 0; color: var(--night-muted); max-width: 34rem; }
+.nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .6rem; }
+.nav a { text-decoration: none; border: 1px solid var(--night-brass); color: var(--night-brass); padding: .4rem 1rem; border-radius: 2rem; font-weight: 700; font-size: .9rem; }
+.nav a:hover { background: var(--night-brass); color: var(--night); }
+.scene { display: block; width: 100%; height: auto; margin-top: 1.2rem; }
+
+/* Titres de partie */
+.part { padding-block: 3rem 1rem; }
+.part > h2 { font-size: clamp(1.8rem, 5vw, 2.5rem); font-style: italic; }
+.part > .intro { color: var(--muted); margin: .3rem 0 1.5rem; max-width: 40rem; }
+
+/* Schéma des quatre jours */
+.days { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
+.days > div { padding: 1rem .9rem 1rem 0; min-width: 0; }
+.days > div + div { padding-left: .9rem; border-left: 1px solid var(--line); }
+.days .num { font-family: var(--display); font-size: 2.6rem; line-height: 1; font-weight: 700; }
+.days .dow { color: var(--muted); font-size: .85rem; margin-bottom: .7rem; }
+.days ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.days li { display: flex; gap: .45rem; align-items: flex-start; font-size: .92rem; line-height: 1.3; }
+.days li svg { margin-top: .1rem; color: var(--sea); }
+.days li.fete { font-weight: 700; }
+.days li.fete svg { color: var(--buoy); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .8rem; color: var(--muted); font-size: .85rem; }
+.legend span { display: inline-flex; gap: .35rem; align-items: center; }
+
+/* Jours */
+.day { padding-block: 2.5rem 0; }
+.day > header { display: flex; align-items: baseline; gap: .9rem; border-bottom: 2px solid var(--ink); padding-bottom: .5rem; margin-bottom: 1.25rem; }
+.day > header .num { font-family: var(--display); font-size: 3.6rem; line-height: .9; font-weight: 700; }
+.day > header .dow { font-family: var(--display); font-style: italic; font-size: 1.5rem; color: var(--muted); }
+.meals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+.meal { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1.4rem; min-width: 0; display: grid; grid-template-columns: 7rem 1fr; gap: 1.2rem; align-items: start; }
+.meal.wide { grid-column: 1 / -1; }
+.pic { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--med); display: block; }
+.meal .when { display: flex; gap: .4rem; align-items: center; color: var(--sea); margin-bottom: .15rem; }
+.meal h3 { font-size: 1.55rem; line-height: 1.2; font-style: italic; margin-bottom: .7rem; }
+.courses { margin: 0; display: flex; flex-direction: column; }
+.courses > div { display: grid; grid-template-columns: 5.5rem 1fr; gap: .8rem; padding-block: .5rem; border-top: 1px solid var(--line); }
+.courses dt { color: var(--brass); padding-top: .28rem; }
+.courses dd { margin: 0; min-width: 0; font-family: var(--display); font-size: 1.15rem; line-height: 1.35; }
+.courses dd ul { list-style: none; margin: 0; padding: 0; font-family: var(--body); font-size: .96rem; line-height: 1.5; }
+.courses dd ul li { padding-left: 1rem; position: relative; }
+.courses dd ul li::before { content: ""; position: absolute; left: 0; top: .62em; width: .35rem; height: .35rem; border-radius: 50%; background: var(--brass); }
+.courses dd small { display: block; font-family: var(--body); font-size: .88rem; color: var(--muted); margin-top: .3rem; }
+.todo { font-family: var(--body); font-size: .85rem; color: var(--muted); font-style: italic; }
+
+/* Repas de fête */
+.meal.fete { background: var(--night); border-color: var(--night); color: var(--night-ink); grid-template-columns: 10rem 1fr; padding: 1.75rem; }
+.meal.fete .pics { display: flex; flex-direction: column; gap: 1rem; }
+.meal.fete .pic { background: var(--night-2); }
+.meal.fete .when { color: var(--night-brass); }
+.meal.fete h3 { font-size: 2.1rem; }
+.meal.fete .courses > div { border-color: var(--night-line); }
+.meal.fete .courses dt { color: var(--night-brass); }
+.meal.fete .courses dd ul li::before { background: var(--night-brass); }
+.meal.fete .courses dd small, .meal.fete .todo { color: var(--night-muted); }
+
+/* Recettes */
+.recipes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+.recipes h3 { grid-column: 1 / -1; font-size: 1.5rem; display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
+.recipes h3 svg { color: var(--buoy); }
+.recipe { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1.3rem; min-width: 0; }
+.recipe h4 { font-size: 1.3rem; font-style: italic; line-height: 1.25; }
+.recipe .meta { color: var(--sea); margin: .25rem 0 .8rem; display: block; }
+.recipe .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.1rem; }
+.recipe ul, .recipe ol { margin: 0; padding-left: 1.1rem; font-size: .93rem; display: flex; flex-direction: column; gap: .25rem; }
+.recipe .cols > div { min-width: 0; }
+.recipe .cols .label { color: var(--brass); display: block; margin-bottom: .35rem; }
+.recipe .tip { margin: .9rem 0 0; padding-top: .7rem; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+
+/* Courses */
+.shop { columns: 3 16rem; column-gap: 2rem; }
+.shop section { break-inside: avoid; margin-bottom: 1.6rem; }
+.shop h3 { font-size: 1.3rem; font-style: italic; border-bottom: 2px solid var(--ink); padding-bottom: .3rem; margin-bottom: .5rem; }
+.shop label { display: grid; grid-template-columns: 1.1rem 1fr; gap: .55rem; align-items: start; padding-block: .3rem; border-bottom: 1px solid var(--line); font-size: .94rem; line-height: 1.35; cursor: pointer; }
+.shop input { margin: .2rem 0 0; width: 1.05rem; height: 1.05rem; accent-color: var(--sea); }
+.shop label small { display: block; color: var(--muted); font-size: .8rem; }
+.shop input:checked + span { text-decoration: line-through; color: var(--muted); }
+.hyp { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; font-size: .93rem; }
+.hyp ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+
+footer { margin-top: 2.5rem; padding-block: 1.5rem 3rem; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-family: var(--display); font-style: italic; font-size: 1.2rem; }
+
+@media (max-width: 760px) {
+  .meals, .recipes { grid-template-columns: 1fr; }
+  .meal.fete { grid-template-columns: 1fr; padding: 1.2rem; }
+  .meal.fete .pics { flex-direction: row; }
+  .meal.fete .pic { width: 6.5rem; }
+}
+@media (max-width: 560px) {
+  .days { grid-template-columns: repeat(2, 1fr); }
+  .days > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .days > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .meal { grid-template-columns: 1fr; padding: 1.1rem; }
+  .meal .pic { width: 6rem; }
+  .courses > div { grid-template-columns: 1fr; gap: .1rem; }
+  .recipe .cols { grid-template-columns: 1fr; }
+}
+#comptes .bloc{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1.2rem;margin-bottom:1.25rem;max-width:40rem}
+#comptes h3{font-size:1.3rem;font-style:italic;margin-bottom:.7rem}
+#comptes input,#comptes select,#comptes button{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.55rem;min-width:0;box-sizing:border-box}
+#comptes input,#comptes select{width:100%}
+#comptes button{cursor:pointer;font-weight:700}
+#comptes button:disabled{opacity:.5;cursor:default}
+#comptes .principal{background:var(--night);color:var(--night-ink)}
+#comptes :focus-visible{outline:2px solid var(--buoy);outline-offset:2px}
+#comptes .rang{display:flex;gap:.5rem}
+#comptes form label{display:block;margin-bottom:.6rem}
+#comptes fieldset{border:0;padding:0;margin:0 0 .75rem}
+#comptes .choix{display:flex;flex-wrap:wrap;gap:.4rem 1rem}
+#comptes .choix input{width:auto;margin-right:.3rem}
+#comptes .bloc ul{list-style:none;margin:.5rem 0 0;padding:0}
+#comptes li{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.5rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#comptes .plus{color:var(--sea);font-weight:700}
+#comptes .moins,#etat{color:var(--buoy);font-weight:700}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="lune" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></symbol>
+  <symbol id="etoile" viewBox="0 0 24 24"><polygon points="12,2 14.6,9 22,9.3 16.2,13.9 18.2,21 12,16.9 5.8,21 7.8,13.9 2,9.3 9.4,9" fill="currentColor"/></symbol>
+</svg>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="label">Du 23 au 26 décembre · 16 à table</span>
+    <h1><span>Noël à</span>Courseulles-sur-Mer</h1>
+    <p>Le menu des quatre jours, les toasts de l'apéritif, la liste de courses et le partage des prix.</p>
+    <nav class="nav">
+      <a href="#menu">Le menu</a>
+      <a href="#recettes">Les toasts</a>
+      <a href="#courses">Les courses</a>
+      <a href="#comptes">Les comptes</a>
+      <a href="#historique">Historique</a>
+    </nav>
+    <label>Je suis <select id="moi" style="font:inherit;padding:.4rem;border-radius:6px"><option value="">à choisir</option></select></label>
+  </div>
+  <svg class="scene" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Le port de nuit : un phare, des maisons éclairées, des voiliers décorés et une grande étoile">
+    <!-- ciel -->
+    <g fill="#e0bf74">
+      <polygon points="760,18 766,36 785,36.500 770,48 775.500,66 760,55.500 744.500,66 750,48 735,36.500 754,36"/>
+      <circle cx="60" cy="30" r="2"/><circle cx="170" cy="62" r="1.5"/><circle cx="290" cy="24" r="1.8"/><circle cx="400" cy="70" r="1.4"/>
+      <circle cx="520" cy="34" r="1.8"/><circle cx="640" cy="72" r="1.4"/><circle cx="880" cy="60" r="1.8"/><circle cx="950" cy="26" r="1.5"/><circle cx="230" cy="100" r="1.3"/>
+    </g>
+    <g fill="#eef5f6" opacity=".7">
+      <circle cx="110" cy="90" r="2"/><circle cx="340" cy="110" r="2"/><circle cx="470" cy="100" r="1.6"/><circle cx="600" cy="120" r="2"/><circle cx="700" cy="96" r="1.6"/><circle cx="840" cy="116" r="2"/><circle cx="930" cy="92" r="1.6"/><circle cx="30" cy="130" r="1.6"/>
+    </g>
+    <!-- phare -->
+    <polygon points="150,62 470,104 470,130" fill="#e0bf74" opacity=".16"/>
+    <polygon points="134,172 166,172 159,76 141,76" fill="#eef5f6"/>
+    <polygon points="138.500,112 161.500,112 160.300,96 139.700,96" fill="#c2413a"/>
+    <polygon points="136.300,144 163.700,144 162.500,128 137.500,128" fill="#c2413a"/>
+    <rect x="139" y="58" width="22" height="18" fill="#e0bf74"/>
+    <rect x="135" y="74" width="30" height="4" fill="#2d5562"/>
+    <polygon points="136,58 164,58 150,42" fill="#c2413a"/>
+    <!-- quai et maisons -->
+    <rect x="0" y="168" width="330" height="14" fill="#2d5562"/>
+    <g>
+      <polygon points="196,168 196,128 216,112 236,128 236,168" fill="#3c6672"/>
+      <polygon points="240,168 240,120 262,102 284,120 284,168" fill="#4b7a86"/>
+      <polygon points="288,168 288,132 305,118 322,132 322,168" fill="#3c6672"/>
+      <polygon points="36,168 36,134 56,118 76,134 76,168" fill="#3c6672"/>
+      <polygon points="80,168 80,126 100,110 120,126 120,168" fill="#4b7a86"/>
+      <g fill="#e0bf74">
+        <rect x="206" y="136" width="8" height="10"/><rect x="220" y="136" width="8" height="10"/><rect x="250" y="128" width="9" height="11"/><rect x="266" y="128" width="9" height="11"/>
+        <rect x="258" y="148" width="9" height="12"/><rect x="298" y="140" width="8" height="10"/><rect x="46" y="142" width="8" height="10"/><rect x="60" y="142" width="8" height="10"/>
+        <rect x="90" y="134" width="8" height="10"/><rect x="104" y="134" width="8" height="10"/><rect x="96" y="152" width="9" height="12"/>
+      </g>
+    </g>
+    <!-- voilier décoré -->
+    <g>
+      <polygon points="520,176 620,176 602,196 536,196" fill="#eef5f6"/>
+      <rect x="520" y="174" width="100" height="5" fill="#c2413a"/>
+      <rect x="566" y="80" width="3.500" height="96" fill="#eef5f6"/>
+      <polygon points="573,90 573,168 616,168" fill="#eef5f6"/>
+      <polygon points="562,104 562,168 528,168" fill="#a9c3c9"/>
+      <path d="M522 174 L567.500 82 L618 174" fill="none" stroke="#a9c3c9" stroke-width="1"/>
+      <g>
+        <circle cx="533" cy="152" r="3" fill="#e0bf74"/><circle cx="544" cy="130" r="3" fill="#ef7b6c"/><circle cx="555" cy="108" r="3" fill="#e0bf74"/>
+        <circle cx="580" cy="105" r="3" fill="#ef7b6c"/><circle cx="593" cy="128" r="3" fill="#e0bf74"/><circle cx="606" cy="152" r="3" fill="#ef7b6c"/>
+      </g>
+      <polygon points="567.500,70 571,78 580,78.500 573,84 575.500,92 567.500,87 559.500,92 562,84 555,78.500 564,78" fill="#e0bf74"/>
+    </g>
+    <!-- petit bateau de pêche -->
+    <g>
+      <polygon points="820,184 890,184 880,198 828,198" fill="#c2413a"/>
+      <rect x="846" y="166" width="24" height="18" fill="#eef5f6"/>
+      <rect x="851" y="170" width="6" height="6" fill="#e0bf74"/><rect x="860" y="170" width="6" height="6" fill="#e0bf74"/>
+      <rect x="836" y="150" width="2.500" height="34" fill="#eef5f6"/>
+      <polygon points="837,142 829,162 845,162" fill="#2f8f5b"/><polygon points="837,152 827,172 847,172" fill="#2f8f5b"/>
+      <circle cx="837" cy="141" r="2.500" fill="#e0bf74"/>
+    </g>
+    <!-- mer -->
+    <path d="M0 182 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V230 H0 Z" fill="#1f6f7d"/>
+    <path d="M-25 198 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V230 H-25 Z" fill="#17525e"/>
+    <path d="M0 214 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V230 H0 Z" fill="#0f3d47"/>
+  </svg>
+</div>
+
+<div class="wrap">
+
+  <section class="part" id="menu">
+    <h2>Les quatre jours en un coup d'œil</h2>
+    <p class="intro">Trois repas de fête, entourés de repas simples.</p>
+    <div class="days">
+      <div>
+        <div class="num">23</div><div class="dow">mercredi</div>
+        <ul><li><svg class="ico"><use href="#lune"/></svg>Paella</li></ul>
+      </div>
+      <div>
+        <div class="num">24</div><div class="dow">jeudi</div>
+        <ul>
+          <li><svg class="ico"><use href="#soleil"/></svg>Quiche</li>
+          <li class="fete"><svg class="ico"><use href="#etoile"/></svg>Dîner avant la messe</li>
+          <li class="fete"><svg class="ico"><use href="#etoile"/></svg>Réveillon après la messe</li>
+        </ul>
+      </div>
+      <div>
+        <div class="num">25</div><div class="dow">vendredi</div>
+        <ul>
+          <li class="fete"><svg class="ico"><use href="#etoile"/></svg>Déjeuner de Noël</li>
+          <li><svg class="ico"><use href="#lune"/></svg>Les restes</li>
+        </ul>
+      </div>
+      <div>
+        <div class="num">26</div><div class="dow">samedi</div>
+        <ul>
+          <li><svg class="ico"><use href="#soleil"/></svg>Spaghettis</li>
+          <li><svg class="ico"><use href="#lune"/></svg>Restaurant au Mont-Saint-Michel</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legend">
+      <span><svg class="ico" style="color:var(--sea)"><use href="#soleil"/></svg>midi</span>
+      <span><svg class="ico" style="color:var(--sea)"><use href="#lune"/></svg>soir</span>
+      <span><svg class="ico" style="color:var(--buoy)"><use href="#etoile"/></svg>repas de fête</span>
+    </div>
+
+    <!-- 23 -->
+    <div class="day">
+      <header><span class="num">23</span><span class="dow">mercredi</span></header>
+      <div class="meals">
+        <article class="meal wide">
+          <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Une paella">
+            <rect x="8" y="55" width="16" height="10" rx="4" fill="#2d3b40"/><rect x="96" y="55" width="16" height="10" rx="4" fill="#2d3b40"/>
+            <circle cx="60" cy="60" r="42" fill="#2d3b40"/><circle cx="60" cy="60" r="37" fill="#f2c14e"/>
+            <g fill="none" stroke="#e8674f" stroke-width="5" stroke-linecap="round">
+              <path d="M40 44 a8 8 0 1 1 10 10"/><path d="M70 36 a8 8 0 1 1 10 10"/><path d="M62 74 a8 8 0 1 1 10 10"/>
+            </g>
+            <g fill="#1e2d33"><ellipse cx="38" cy="72" rx="8" ry="4.500" transform="rotate(-30 38 72)"/><ellipse cx="84" cy="64" rx="8" ry="4.500" transform="rotate(40 84 64)"/><ellipse cx="54" cy="32" rx="7" ry="4" transform="rotate(15 54 32)"/></g>
+            <g fill="#2f8f5b"><circle cx="50" cy="62" r="2.500"/><circle cx="72" cy="58" r="2.500"/><circle cx="46" cy="84" r="2.500"/><circle cx="30" cy="56" r="2.500"/><circle cx="82" cy="80" r="2.500"/><circle cx="64" cy="48" r="2.500"/></g>
+            <g fill="#c2413a"><rect x="54" y="88" width="10" height="3" rx="1.500"/><rect x="28" y="62" width="3" height="9" rx="1.500"/><rect x="86" y="46" width="9" height="3" rx="1.500"/></g>
+            <path d="M24 44 a9 9 0 0 1 14 -10 z" fill="#fff3a6" stroke="#e9b949" stroke-width="1.500"/>
+          </svg>
+          <div>
+            <div class="when label"><svg class="ico"><use href="#lune"/></svg>Soir</div>
+            <h3>La paella de l'arrivée</h3>
+            <dl class="courses">
+              <div><dt class="label">Entrée</dt><dd>Soupe</dd></div>
+              <div><dt class="label">Plat</dt><dd>Paella</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
+              <div><dt class="label">Dessert</dt><dd>Fruits</dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- 24 -->
+    <div class="day">
+      <header><span class="num">24</span><span class="dow">jeudi</span></header>
+      <div class="meals">
+        <article class="meal wide">
+          <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Une quiche">
+            <circle cx="60" cy="60" r="43" fill="#c98f45"/><circle cx="60" cy="60" r="43" fill="none" stroke="#a87333" stroke-width="3" stroke-dasharray="5 4"/>
+            <circle cx="60" cy="60" r="35" fill="#f6d77a"/>
+            <g fill="#c2413a"><rect x="42" y="44" width="7" height="3.500" rx="1"/><rect x="70" y="40" width="7" height="3.500" rx="1"/><rect x="78" y="62" width="7" height="3.500" rx="1"/><rect x="50" y="74" width="7" height="3.500" rx="1"/><rect x="34" y="62" width="7" height="3.500" rx="1"/><rect x="64" y="82" width="7" height="3.500" rx="1"/><rect x="58" y="54" width="7" height="3.500" rx="1"/></g>
+            <g fill="#e9b949"><circle cx="52" cy="60" r="3"/><circle cx="72" cy="52" r="3"/><circle cx="68" cy="70" r="3"/><circle cx="44" cy="54" r="2.500"/></g>
+            <path d="M60 60 L60 25 M60 60 L90.300 77.500 M60 60 L29.700 77.500" stroke="#c98f45" stroke-width="2" fill="none"/>
+          </svg>
+          <div>
+            <div class="when label"><svg class="ico"><use href="#soleil"/></svg>Midi</div>
+            <h3>Le déjeuner tout simple</h3>
+            <dl class="courses">
+              <div><dt class="label">Plat</dt><dd>Quiche et salade verte</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
+              <div><dt class="label">Dessert</dt><dd>Dessert du jour</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="meal fete wide">
+          <div class="pics">
+            <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Une assiette de canard confit, pommes de terre et haricots verts">
+              <circle cx="60" cy="60" r="44" fill="#eef5f6"/><circle cx="60" cy="60" r="33" fill="none" stroke="#cbdadd" stroke-width="1.500"/>
+              <g fill="#2f8f5b"><rect x="28" y="70" width="30" height="4" rx="2" transform="rotate(-18 43 72)"/><rect x="30" y="76" width="30" height="4" rx="2" transform="rotate(-8 45 78)"/><rect x="32" y="82" width="28" height="4" rx="2" transform="rotate(6 46 84)"/><rect x="26" y="64" width="26" height="4" rx="2" transform="rotate(-30 39 66)"/></g>
+              <g><circle cx="80" cy="66" r="8" fill="#e9b949"/><circle cx="78" cy="64" r="3" fill="#f6d77a"/>
+              <circle cx="72" cy="82" r="8" fill="#e9b949"/><circle cx="70" cy="80" r="3" fill="#f6d77a"/>
+              <circle cx="88" cy="80" r="7" fill="#e9b949"/><circle cx="86" cy="78" r="2.500" fill="#f6d77a"/></g>
+              <g transform="rotate(-25 56 46)">
+                <rect x="74" y="43" width="20" height="5" rx="2.500" fill="#f3e3c3"/><circle cx="95" cy="42" r="4" fill="#f3e3c3"/><circle cx="95" cy="49" r="4" fill="#f3e3c3"/>
+                <path d="M30 46 a20 15 0 0 1 40 -6 l8 4 v4 l-8 4 a20 15 0 0 1 -40 -6 z" fill="#9a5417"/>
+                <ellipse cx="46" cy="42" rx="11" ry="6" fill="#c97a2e"/>
+              </g>
+            </svg>
+            <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Une bûche glacée">
+              <ellipse cx="60" cy="92" rx="46" ry="8" fill="#eef5f6"/>
+              <rect x="22" y="52" width="70" height="36" rx="18" fill="#7a4a2b"/>
+              <path d="M30 60 h44 M28 70 h50 M32 80 h42" stroke="#5c351d" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <ellipse cx="88" cy="70" rx="12" ry="18" fill="#f3e3c3"/><ellipse cx="88" cy="70" rx="7" ry="11" fill="none" stroke="#7a4a2b" stroke-width="2"/><ellipse cx="88" cy="70" rx="2.500" ry="4" fill="#7a4a2b"/>
+              <path d="M24 60 q6 -12 18 -9 q8 -8 18 -1 q10 -6 18 2 q-6 3 -12 1 q-6 5 -13 1 q-7 5 -14 0 q-8 4 -15 6 z" fill="#ffffff"/>
+              <ellipse cx="46" cy="44" rx="9" ry="4.500" fill="#2f8f5b" transform="rotate(-25 46 44)"/><ellipse cx="62" cy="43" rx="9" ry="4.500" fill="#2f8f5b" transform="rotate(25 62 43)"/>
+              <circle cx="53" cy="46" r="3.500" fill="#c2413a"/><circle cx="58" cy="50" r="3.500" fill="#c2413a"/>
+            </svg>
+          </div>
+          <div>
+            <div class="when label"><svg class="ico"><use href="#etoile"/></svg>Soir, avant la messe</div>
+            <h3>Le dîner du 24</h3>
+            <dl class="courses">
+              <div><dt class="label">Apéritif</dt><dd>
+                <ul>
+                  <li>Toasts de rillettes de maquereau au citron</li>
+                  <li>Blinis au tarama</li>
+                  <li>Rouleaux de printemps aux crevettes</li>
+                  <li>Bulots et crevettes, mayonnaise</li>
+                  <li>Toasts d'andouille de Vire et pomme</li>
+                  <li>Gougères au fromage</li>
+                </ul>
+                <small>Dans les verres : kir normand au cidre, jus de pomme pour les enfants.</small>
+              </dd></div>
+              <div><dt class="label">Entrée</dt><dd>Mâche, chèvre chaud et gésiers de canard</dd></div>
+              <div><dt class="label">Plat</dt><dd>Cuisse de canard confite, pommes de terre et haricots verts</dd></div>
+              <div><dt class="label">Salade</dt><dd>Salade verte</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
+              <div><dt class="label">Dessert</dt><dd>Bûche glacée</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="meal fete wide">
+          <div class="pics">
+            <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Un bol de bouillon fumant">
+              <g fill="none" stroke="#a9c3c9" stroke-width="3" stroke-linecap="round"><path d="M44 40 q-6 -8 0 -15 q6 -7 0 -14"/><path d="M60 42 q-6 -8 0 -15 q6 -7 0 -14"/><path d="M76 40 q-6 -8 0 -15 q6 -7 0 -14"/></g>
+              <ellipse cx="60" cy="100" rx="34" ry="5" fill="#2d5562"/>
+              <path d="M18 58 h84 a42 40 0 0 1 -84 0 z" fill="#eef5f6"/>
+              <ellipse cx="60" cy="58" rx="42" ry="10" fill="#cbdadd"/><ellipse cx="60" cy="58" rx="37" ry="7.500" fill="#e9b949"/>
+              <g stroke="#fff3a6" stroke-width="1.800" stroke-linecap="round" fill="none"><path d="M40 57 q4 -3 8 0"/><path d="M54 60 q4 -3 8 0"/><path d="M68 56 q4 -3 8 0"/><path d="M48 54 q3 2 6 0"/><path d="M76 60 q3 -2 6 0"/></g>
+              <path d="M30 76 h60" stroke="#c2413a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="when label"><svg class="ico"><use href="#etoile"/></svg>Nuit, après la messe</div>
+            <h3>Le réveillon</h3>
+            <dl class="courses">
+              <div><dt class="label">Pour se réchauffer</dt><dd>Bouillon de vermicelle</dd></div>
+              <div><dt class="label">Ensuite</dt><dd>Galantine <span class="todo">et un complément encore à choisir</span></dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- 25 -->
+    <div class="day">
+      <header><span class="num">25</span><span class="dow">vendredi, jour de Noël</span></header>
+      <div class="meals">
+        <article class="meal fete wide">
+          <div class="pics">
+            <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Une dinde rôtie">
+              <ellipse cx="60" cy="88" rx="50" ry="12" fill="#eef5f6"/><ellipse cx="60" cy="87" rx="42" ry="8" fill="#cbdadd"/>
+              <ellipse cx="56" cy="62" rx="34" ry="25" fill="#b5651d"/><ellipse cx="50" cy="54" rx="20" ry="11" fill="#cf8436"/>
+              <ellipse cx="86" cy="66" rx="16" ry="10" fill="#9a5417" transform="rotate(-28 86 66)"/>
+              <rect x="96" y="50" width="14" height="4.500" rx="2" fill="#f3e3c3" transform="rotate(-28 96 52)"/><circle cx="109" cy="45" r="4" fill="#f3e3c3"/>
+              <ellipse cx="30" cy="70" rx="10" ry="7" fill="#9a5417" transform="rotate(25 30 70)"/>
+              <g fill="#6b3a1c"><circle cx="24" cy="88" r="5"/><circle cx="36" cy="92" r="5"/><circle cx="92" cy="90" r="5"/></g>
+              <g fill="#2f8f5b"><rect x="46" y="90" width="16" height="3" rx="1.500"/><rect x="60" y="93" width="16" height="3" rx="1.500"/><rect x="72" y="88" width="14" height="3" rx="1.500"/></g>
+            </svg>
+            <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Un plateau de fruits de mer">
+              <ellipse cx="60" cy="64" rx="48" ry="40" fill="#cbdadd"/><ellipse cx="60" cy="64" rx="42" ry="34" fill="#eef5f6"/>
+              <g><ellipse cx="38" cy="50" rx="12" ry="8.500" fill="#8fa3a8" transform="rotate(-20 38 50)"/><ellipse cx="38" cy="50" rx="8" ry="5" fill="#f3efe6" transform="rotate(-20 38 50)"/>
+              <ellipse cx="82" cy="52" rx="12" ry="8.500" fill="#8fa3a8" transform="rotate(25 82 52)"/><ellipse cx="82" cy="52" rx="8" ry="5" fill="#f3efe6" transform="rotate(25 82 52)"/>
+              <ellipse cx="60" cy="38" rx="11" ry="7.500" fill="#8fa3a8"/><ellipse cx="60" cy="38" rx="7.500" ry="4.500" fill="#f3efe6"/></g>
+              <g fill="none" stroke="#e8674f" stroke-width="5" stroke-linecap="round"><path d="M34 76 a8 8 0 1 1 10 10"/><path d="M74 78 a8 8 0 1 1 10 10"/></g>
+              <circle cx="60" cy="70" r="10" fill="#fff3a6" stroke="#e9b949" stroke-width="2"/><path d="M60 60 v20 M50 70 h20 M53 63 l14 14 M67 63 l-14 14" stroke="#e9b949" stroke-width="1.200"/>
+            </svg>
+          </div>
+          <div>
+            <div class="when label"><svg class="ico"><use href="#etoile"/></svg>Midi</div>
+            <h3>Le déjeuner de Noël</h3>
+            <dl class="courses">
+              <div><dt class="label">Apéritif</dt><dd>
+                <ul>
+                  <li>Toasts de foie gras sur pain d'épices, confit d'oignon</li>
+                  <li>Escargots au beurre persillé</li>
+                  <li>Houmous, crudités et pain pita</li>
+                  <li>Mini boudins blancs aux pommes</li>
+                  <li>Toasts de camembert chaud au miel</li>
+                  <li>Feuilletés à la saucisse</li>
+                </ul>
+                <small>Dans les verres : champagne ou pommeau, jus de pomme pétillant pour les enfants.</small>
+              </dd></div>
+              <div><dt class="label">Entrée</dt><dd>Fruits de mer <span class="todo">à confirmer</span></dd></div>
+              <div><dt class="label">Plat</dt><dd>Dinde farcie, marrons et haricots</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
+              <div><dt class="label">Dessert</dt><dd>Bûche de Noël</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="meal wide">
+          <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Une cocotte">
+            <rect x="10" y="58" width="14" height="8" rx="4" fill="#8f2f2a"/><rect x="96" y="58" width="14" height="8" rx="4" fill="#8f2f2a"/>
+            <path d="M22 52 h76 v26 a16 16 0 0 1 -16 16 h-44 a16 16 0 0 1 -16 -16 z" fill="#c2413a"/>
+            <path d="M22 52 a38 16 0 0 1 76 0 z" fill="#a8362f"/><rect x="18" y="49" width="84" height="6" rx="3" fill="#8f2f2a"/>
+            <rect x="53" y="28" width="14" height="9" rx="4" fill="#2d3b40"/>
+            <path d="M32 64 v14" stroke="#e8674f" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="when label"><svg class="ico"><use href="#lune"/></svg>Soir</div>
+            <h3>Le soir des restes</h3>
+            <dl class="courses">
+              <div><dt class="label">À table</dt><dd>Les restes du déjeuner de Noël et du réveillon<small>Dinde, marrons, haricots, galantine, bouillon, fromage et bûche.</small></dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- 26 -->
+    <div class="day">
+      <header><span class="num">26</span><span class="dow">samedi</span></header>
+      <div class="meals">
+        <article class="meal">
+          <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Une assiette de spaghettis">
+            <circle cx="56" cy="62" r="42" fill="#eef5f6"/><circle cx="56" cy="62" r="31" fill="none" stroke="#cbdadd" stroke-width="1.500"/>
+            <g fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round">
+              <circle cx="56" cy="62" r="24"/><circle cx="56" cy="62" r="17"/><path d="M36 54 q20 -22 40 0"/><path d="M38 72 q18 20 36 0"/><path d="M44 46 q-12 16 0 32"/><path d="M68 46 q12 16 0 32"/>
+            </g>
+            <circle cx="56" cy="60" r="11" fill="#c2413a"/><circle cx="52" cy="57" r="3" fill="#e8674f"/>
+            <ellipse cx="62" cy="54" rx="6" ry="3" fill="#2f8f5b" transform="rotate(-30 62 54)"/>
+            <g stroke="#8fa3a8" stroke-width="3" stroke-linecap="round" fill="none"><path d="M108 100 V56"/><path d="M103 30 v18 a5 5 0 0 0 10 0 v-18 M108 30 v20"/></g>
+          </svg>
+          <div>
+            <div class="when label"><svg class="ico"><use href="#soleil"/></svg>Midi</div>
+            <h3>Les pâtes avant la route</h3>
+            <dl class="courses">
+              <div><dt class="label">Plat</dt><dd>Spaghettis carbonara ou bolognaise</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="meal">
+          <svg class="pic" viewBox="0 0 120 120" role="img" aria-label="Le Mont-Saint-Michel de nuit">
+            <circle cx="60" cy="60" r="60" fill="#12303a"/>
+            <circle cx="90" cy="28" r="9" fill="#e0bf74"/><circle cx="86" cy="25" r="8" fill="#12303a"/>
+            <g fill="#e0bf74"><circle cx="28" cy="30" r="1.500"/><circle cx="44" cy="18" r="1.200"/><circle cx="72" cy="14" r="1.200"/><circle cx="100" cy="52" r="1.200"/><circle cx="18" cy="52" r="1.200"/></g>
+            <polygon points="8,86 112,86 98,78 86,74 78,62 72,60 68,48 64,46 62,32 60,16 58,32 56,46 52,48 48,60 42,62 34,74 22,78" fill="#a9c3c9"/>
+            <g fill="#e0bf74"><rect x="57" y="52" width="2.500" height="4"/><rect x="62" y="54" width="2.500" height="4"/><rect x="50" y="66" width="2.500" height="4"/><rect x="68" y="66" width="2.500" height="4"/><rect x="42" y="76" width="2.500" height="4"/><rect x="60" y="74" width="2.500" height="4"/><rect x="78" y="78" width="2.500" height="4"/></g>
+            <path d="M0 86 h120 v34 h-120 z" fill="#1f6f7d"/>
+            <path d="M20 94 h30 M60 98 h40 M34 104 h26 M70 108 h24" stroke="#6fc3cf" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+          <div>
+            <div class="when label"><svg class="ico"><use href="#lune"/></svg>Soir</div>
+            <h3>Le dîner au Mont-Saint-Michel</h3>
+            <dl class="courses">
+              <div><dt class="label">Sortie</dt><dd>Tous au restaurant, au Mont-Saint-Michel</dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECETTES -->
+  <section class="part" id="recettes">
+    <h2>Les toasts de l'apéritif</h2>
+    <p class="intro">Six propositions par apéritif, dont quatre à picorer en bouchées : il y a largement de quoi faire pour 16, comptez 8 à 10 bouchées par personne.</p>
+    <div class="recipes">
+
+      <h3><svg class="ico"><use href="#etoile"/></svg>Jeudi 24, avant le dîner : la mer</h3>
+
+      <article class="recipe">
+        <h4>Toasts de rillettes de maquereau au citron</h4>
+        <span class="meta label">25 toasts · 10 min · sans cuisson</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>3 boîtes de filets de maquereau au naturel (125 g)</li>
+            <li>150 g de fromage frais</li>
+            <li>1 citron</li>
+            <li>Ciboulette, poivre</li>
+            <li>1 baguette</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Égoutter le maquereau et l'écraser à la fourchette.</li>
+            <li>Mélanger avec le fromage frais, le jus et le zeste du citron, la ciboulette ciselée et le poivre.</li>
+            <li>Griller 25 tranches de baguette et les tartiner au dernier moment.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : les rillettes se font la veille et se gardent au frais.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Blinis au tarama</h4>
+        <span class="meta label">32 blinis · 10 min · 3 min de four</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>32 mini-blinis</li>
+            <li>200 g de tarama</li>
+            <li>1 citron</li>
+            <li>Quelques brins d'aneth</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Tiédir les blinis 3 minutes au four à 150 °C.</li>
+            <li>Déposer une cuillère à café de tarama sur chacun.</li>
+            <li>Ajouter un brin d'aneth et un petit triangle de citron.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : rien à préparer, se monte en dix minutes avant de servir.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Toasts d'andouille de Vire et pomme</h4>
+        <span class="meta label">25 toasts · 15 min · à la poêle</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>200 g d'andouille de Vire en tranches fines</li>
+            <li>2 pommes</li>
+            <li>30 g de beurre demi-sel</li>
+            <li>1 baguette</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Couper les pommes en fines lamelles et les dorer 5 minutes au beurre.</li>
+            <li>Griller 25 tranches de baguette.</li>
+            <li>Poser sur chaque toast une lamelle de pomme, puis une tranche d'andouille.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : les pommes se poêlent l'après-midi et se réchauffent une minute.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Gougères au fromage</h4>
+        <span class="meta label">35 gougères · 20 min · 25 min de four</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>25 cl d'eau</li>
+            <li>100 g de beurre</li>
+            <li>150 g de farine</li>
+            <li>4 œufs</li>
+            <li>150 g de comté râpé</li>
+            <li>Sel, poivre, muscade</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Porter à ébullition l'eau, le beurre et une pincée de sel.</li>
+            <li>Hors du feu, verser la farine d'un coup, mélanger, puis dessécher la pâte 1 minute sur le feu.</li>
+            <li>Incorporer les œufs un par un, puis le comté, le poivre et la muscade.</li>
+            <li>Former des petits tas sur deux plaques et cuire 25 minutes à 180 °C, sans ouvrir le four.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : à cuire le matin, puis à réchauffer 5 minutes à 150 °C.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Rouleaux de printemps aux crevettes</h4>
+        <span class="meta label">32 demi-rouleaux · 30 min · sans four</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>16 galettes de riz</li>
+            <li>32 crevettes roses cuites, décortiquées</li>
+            <li>150 g de vermicelles de riz</li>
+            <li>2 carottes râpées</li>
+            <li>Quelques feuilles de salade</li>
+            <li>1 bouquet de menthe</li>
+            <li>Sauce pour nems</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Cuire les vermicelles 3 minutes, puis les rincer à l'eau froide.</li>
+            <li>Tremper une galette 10 secondes dans l'eau tiède et la poser sur un torchon humide.</li>
+            <li>Garnir de salade, vermicelles, carotte, menthe et 2 crevettes coupées en deux, puis rouler serré en repliant les bords.</li>
+            <li>Couper chaque rouleau en deux et servir avec la sauce.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : à rouler l'après-midi, puis à garder au frais sous un film humide.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Bulots et crevettes, mayonnaise</h4>
+        <span class="meta label">Pour 16 · 10 min · sans cuisson</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>1 kg de bulots cuits</li>
+            <li>600 g de crevettes roses cuites</li>
+            <li>1 bol de mayonnaise</li>
+            <li>2 citrons</li>
+            <li>Piques en bois</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Répartir les bulots et les crevettes dans deux grands plats.</li>
+            <li>Ajouter les citrons coupés en quartiers et la mayonnaise dans deux petits bols.</li>
+            <li>Poser les piques et un bol vide pour les coquilles.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : à acheter cuits le matin chez le poissonnier et à garder au frais.</p>
+      </article>
+
+      <h3><svg class="ico"><use href="#etoile"/></svg>Vendredi 25, avant le déjeuner : la terre</h3>
+
+      <article class="recipe">
+        <h4>Escargots au beurre persillé</h4>
+        <span class="meta label">48 escargots · 5 min · 10 min de four</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>4 douzaines d'escargots préparés au beurre persillé</li>
+            <li>1 baguette</li>
+            <li>Gros sel pour caler les coquilles</li>
+            <li>Piques en bois</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Préchauffer le four à 200 °C.</li>
+            <li>Caler les escargots dans un plat, ouverture vers le haut, sur un lit de gros sel.</li>
+            <li>Cuire 10 minutes, jusqu'à ce que le beurre mousse, et servir avec du pain.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : à enfourner dès que la dinde sort du four, pendant qu'elle repose.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Houmous, crudités et pain pita</h4>
+        <span class="meta label">Pour 16 · 10 min · sans cuisson</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>2 boîtes de pois chiches (400 g)</li>
+            <li>3 cuillères à soupe de tahin</li>
+            <li>1 citron, 1 gousse d'ail</li>
+            <li>4 cuillères à soupe d'huile d'olive</li>
+            <li>Cumin, sel</li>
+            <li>4 carottes, 2 concombres</li>
+            <li>2 paquets de pain pita</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Égoutter les pois chiches en gardant un peu de leur jus.</li>
+            <li>Mixer avec le tahin, le jus du citron, l'ail, l'huile, le cumin et le sel, en ajoutant du jus jusqu'à obtenir une crème lisse.</li>
+            <li>Couper carottes et concombres en bâtonnets, le pain pita en triangles.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : le houmous se fait la veille, les bâtonnets le matin.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Toasts de foie gras sur pain d'épices</h4>
+        <span class="meta label">24 toasts · 10 min · sans cuisson</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>250 g de foie gras mi-cuit</li>
+            <li>12 tranches de pain d'épices</li>
+            <li>1 petit pot de confit d'oignon</li>
+            <li>Fleur de sel, poivre</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Couper chaque tranche de pain d'épices en deux et les griller légèrement.</li>
+            <li>Trancher le foie gras bien froid avec un couteau passé sous l'eau chaude.</li>
+            <li>Poser le foie gras, une pointe de confit d'oignon, la fleur de sel et le poivre.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : sortir le foie gras du réfrigérateur 10 minutes avant, pas plus.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Mini boudins blancs aux pommes</h4>
+        <span class="meta label">25 piques · 15 min · à la poêle</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>4 boudins blancs</li>
+            <li>3 pommes</li>
+            <li>30 g de beurre</li>
+            <li>25 piques en bois</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Couper les pommes en gros dés et les dorer 5 minutes au beurre.</li>
+            <li>Couper chaque boudin en 6 rondelles et les dorer 2 minutes par face.</li>
+            <li>Piquer un dé de pomme sur chaque rondelle de boudin et servir chaud.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : découper boudins et pommes le matin, poêler au moment de servir.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Toasts de camembert chaud au miel</h4>
+        <span class="meta label">25 toasts · 10 min · 5 min sous le gril</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>2 camemberts</li>
+            <li>1 baguette</li>
+            <li>2 cuillères à soupe de miel</li>
+            <li>Poivre</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Couper 25 tranches de baguette et les poser sur une plaque.</li>
+            <li>Déposer une tranche de camembert sur chacune.</li>
+            <li>Passer 5 minutes sous le gril, puis ajouter un filet de miel et du poivre.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : préparer la plaque le matin, griller pendant que la dinde repose.</p>
+      </article>
+
+      <article class="recipe">
+        <h4>Feuilletés à la saucisse</h4>
+        <span class="meta label">40 feuilletés · 15 min · 20 min de four</span>
+        <div class="cols">
+          <div><span class="label">Ingrédients</span><ul>
+            <li>2 pâtes feuilletées</li>
+            <li>8 chipolatas</li>
+            <li>2 cuillères à soupe de moutarde</li>
+            <li>1 jaune d'œuf</li>
+          </ul></div>
+          <div><span class="label">Préparation</span><ol>
+            <li>Couper chaque pâte en 4 bandes et les badigeonner de moutarde.</li>
+            <li>Rouler une chipolata dans chaque bande et souder le bord.</li>
+            <li>Couper chaque rouleau en 5 tronçons et dorer au jaune d'œuf.</li>
+            <li>Cuire 20 minutes à 200 °C.</li>
+          </ol></div>
+        </div>
+        <p class="tip">À l'avance : à cuire la veille, puis à réchauffer 5 minutes, car la dinde occupe le four.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="part" id="courses">
+    <h2>La liste de courses</h2>
+    <p class="intro">Tout ce qu'il faut pour 16 personnes du 23 au 26. Cochez au fur et à mesure : les cases cochées sont communes à tous ceux qui sont connectés.</p>
+    <div class="hyp">
+      <strong>Ce que la liste suppose</strong>
+      <ul>
+        <li>Une quiche lorraine le 24 midi et une soupe de légumes le 23.</li>
+        <li>Les deux sauces du 26 sont listées : n'achetez que celle que vous retenez.</li>
+        <li>Restent à décider : le dessert du 24 midi, le complément du réveillon et le contenu du plateau de fruits de mer.</li>
+      </ul>
+    </div>
+    <div class="shop" id="shop"></div>
+  </section>
+
+  <section class="part" id="comptes">
+    <h2>Le partage des prix</h2>
+    <p class="intro">Notez qui a payé quoi, la page fait les comptes. Ils sont communs à tous. Les comptes se font par foyer : les enfants comptent chacun pour une part, payée par leurs parents.</p>
+<p id="etat" role="status">Chargement…</p>
+<div class="bloc">
+<h3>Qui participe ?</h3>
+<form id="fp" class="rang"><input id="nom" placeholder="Prénom" aria-label="Prénom" maxlength="30" required><button>Ajouter</button></form>
+<ul id="personnes"></ul>
+</div>
+
+<div class="bloc">
+<h3>Ajouter une dépense</h3>
+<form id="fd">
+<label>Quoi ?<input id="quoi" placeholder="Courses, huîtres, sapin…" maxlength="60" required></label>
+<label>Combien, en euros ?<input id="prix" inputmode="decimal" placeholder="45,50" required></label>
+<label>Payé par<select id="payeur" required></select></label>
+<button class="principal">Ajouter la dépense</button>
+</form>
+</div>
+
+<div class="bloc"><h3>Les dépenses</h3><p id="total" class="doux"></p><ul id="liste"></ul></div>
+<div class="bloc"><h3>Qui doit quoi</h3><ul id="remb"></ul></div>
+<div class="bloc"><h3>Remboursé</h3><ul id="faits"></ul></div>
+<div class="bloc"><h3>Offert</h3><ul id="offerts"></ul></div>
+
+  </section>
+
+  <section class="part" id="historique">
+    <h2>Qui a modifié quoi</h2>
+    <p class="intro">Les 100 derniers changements. Choisissez votre prénom en haut de la page pour signer les vôtres.</p>
+    <ul id="journal"></ul>
+  </section>
+
+  <footer>Joyeux Noël à tous, et bon appétit.</footer>
+</div>
+
+<script>
+(function () {
+  var rayons = [
+    ["Poissonnerie", [
+      ["Moules, 2 kg", "paella"],
+      ["Crevettes ou gambas crues, 32 pièces", "paella"],
+      ["Anneaux de calamar, 800 g", "paella"],
+      ["Crevettes roses cuites décortiquées, 32 pièces", "apéritif du 24"],
+      ["Plateau de fruits de mer pour 16, à commander", "déjeuner de Noël"],
+      ["Bulots cuits, 1 kg, et crevettes roses cuites, 600 g", "apéritif du 24"],
+      ["Tarama, 200 g", "apéritif du 24"]
+    ]],
+    ["Boucherie et charcuterie", [
+      ["Dinde farcie de 6 à 7 kg, à commander", "déjeuner de Noël"],
+      ["Hauts de cuisse de poulet, 16 pièces (environ 2 kg)", "paella"],
+      ["Chorizo, 400 g", "paella"],
+      ["Lardons, 600 g", "quiche"],
+      ["Gésiers de canard confits, 800 g", "dîner du 24"],
+      ["Cuisses de canard confites, 16", "dîner du 24"],
+      ["Galantine, 16 tranches (environ 1,2 kg)", "réveillon"],
+      ["Andouille de Vire en tranches fines, 200 g", "apéritif du 24"],
+      ["Foie gras mi-cuit, 250 g", "apéritif du 25"],
+      ["Boudins blancs, 4", "apéritif du 25"],
+      ["Chipolatas, 8", "apéritif du 25"],
+      ["Lardons, 600 g de plus", "si carbonara"],
+      ["Bœuf haché, 1,2 kg", "si bolognaise"]
+    ]],
+    ["Fruits et légumes", [
+      ["Poireaux, 1 kg", "soupe"],
+      ["Carottes, 2 kg", "soupe, rouleaux de printemps, houmous, bolognaise"],
+      ["Pommes de terre, 4 kg", "soupe, dîner du 24"],
+      ["Oignons, 1,5 kg", "soupe, paella, bolognaise"],
+      ["Ail, 2 têtes", "paella, pommes de terre"],
+      ["Poivrons, 4", "paella"],
+      ["Citrons, 11", "paella, apéritifs, fruits de mer"],
+      ["Mâche, 600 g", "dîner du 24"],
+      ["Salades vertes, 6", "24 midi, 24 soir, 25 soir, rouleaux de printemps"],
+      ["Haricots verts, 4 kg (frais ou surgelés)", "dîner du 24, déjeuner de Noël"],
+      ["Pommes, 5", "apéritifs"],
+      ["Concombres, 2", "houmous"],
+      ["Clémentines, 3 kg, et fruits de saison", "dessert du 23"],
+      ["Ciboulette, aneth, persil, menthe", "apéritifs, haricots, pommes de terre"]
+    ]],
+    ["Crémerie", [
+      ["Plateau de fromages, environ 3 kg en tout", "4 repas"],
+      ["Camemberts, 2", "apéritif du 25"],
+      ["Bûches de chèvre, 3", "dîner du 24"],
+      ["Crème fraîche, 75 cl", "quiche"],
+      ["Œufs, 18", "quiche, gougères, dorure"],
+      ["Œufs, 8 de plus", "si carbonara"],
+      ["Beurre demi-sel, 500 g, et beurre doux, 250 g", ""],
+      ["Lait, 50 cl", "quiche"],
+      ["Comté râpé, 350 g", "gougères, quiche"],
+      ["Fromage frais, 150 g", "apéritif du 24"],
+      ["Parmesan, 250 g", "spaghettis"],
+      ["Pâtes brisées, 3, et pâtes feuilletées, 2", "quiches, feuilletés"],
+      ["Mini-blinis, 32", "apéritif du 24"]
+    ]],
+    ["Épicerie", [
+      ["Riz rond à paella, 1,3 kg", "paella"],
+      ["Épices à paella ou safran", "paella"],
+      ["Bouillon de volaille, 10 cubes", "paella, réveillon"],
+      ["Tomates concassées, 800 g", "paella"],
+      ["Tomates concassées, 1,5 kg de plus", "si bolognaise"],
+      ["Petits pois, 500 g", "paella"],
+      ["Vermicelles, 250 g", "réveillon"],
+      ["Spaghettis, 1,6 kg", "26 midi"],
+      ["Marrons cuits, 1,5 kg", "déjeuner de Noël"],
+      ["Filets de maquereau au naturel, 3 boîtes de 125 g", "apéritif du 24"],
+      ["Pain d'épices, 1", "apéritif du 25"],
+      ["Confit d'oignon, 1 petit pot", "apéritif du 25"],
+      ["Miel, moutarde, cornichons, mayonnaise", ""],
+      ["Farine, 150 g, et noix de muscade", "gougères"],
+      ["Huile d'olive, huile et vinaigre pour les salades", ""],
+      ["Galettes de riz, 16, et vermicelles de riz, 150 g", "apéritif du 24"],
+      ["Sauce pour nems, 1 bouteille", "apéritif du 24"],
+      ["Gros sel", "escargots"],
+      ["Pois chiches, 2 boîtes de 400 g, tahin et cumin", "houmous"],
+      ["Pain pita, 2 paquets", "houmous"],
+      ["Piques en bois, 100", "apéritifs"]
+    ]],
+    ["Surgelés", [
+      ["Escargots préparés au beurre persillé, 4 douzaines", "apéritif du 25"],
+      ["Bûches glacées, 2", "dîner du 24"]
+    ]],
+    ["Boulangerie et pâtisserie", [
+      ["Bûches de Noël, 2, à commander", "déjeuner de Noël"],
+      ["Baguettes, environ 6 par jour", "tous les repas"],
+      ["Baguettes pour les toasts, 2 le 24 et 2 le 25", "apéritifs, chèvre chaud"],
+      ["Pain de seigle, 1", "fruits de mer"]
+    ]],
+    ["Boissons de l'apéritif", [
+      ["Cidre brut, 3 bouteilles, et crème de cassis", "kir normand du 24"],
+      ["Champagne, 4 bouteilles", "25 midi"],
+      ["Pommeau, 1 bouteille", "25 midi"],
+      ["Jus de pomme, 3 l", "enfants"],
+      ["Jus de pomme pétillant, 2 bouteilles", "enfants"]
+    ]]
+  ];
+
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("courses-noel") || "{}") || {}; } catch (e) { saved = {}; }
+
+  var root = document.getElementById("shop");
+  rayons.forEach(function (r, i) {
+    var sec = document.createElement("section");
+    var h = document.createElement("h3");
+    h.textContent = r[0];
+    sec.appendChild(h);
+    r[1].forEach(function (it, j) {
+      var id = "c-" + i + "-" + j;
+      var lab = document.createElement("label");
+      var box = document.createElement("input");
+      box.type = "checkbox"; box.id = id; box.checked = !!saved[id];
+      box.addEventListener("change", function () {
+        saved[id] = box.checked;
+        try { localStorage.setItem("courses-noel", JSON.stringify(saved)); } catch (e) {}
+        if (partage) partage.doc("courses/" + id).set({ coche: box.checked }).then(function () { noter((box.checked ? "a coché : " : "a décoché : ") + it[0]); }, function () { box.checked = !box.checked; });
+      });
+      var txt = document.createElement("span");
+      txt.textContent = it[0];
+      if (it[1]) { var sm = document.createElement("small"); sm.textContent = it[1]; txt.appendChild(sm); }
+      lab.appendChild(box); lab.appendChild(txt);
+      sec.appendChild(lab);
+    });
+    root.appendChild(sec);
+  });
+
+  var partage = null;
+  if (window.claude) window.claude.use("db").then(function (db) {
+    if (!db) return;
+    partage = db;
+    db.collection("courses").onSnapshot(function (s) {
+      var m = {};
+      s.docs.forEach(function (d) { m[d.id] = d.data().coche; });
+      root.querySelectorAll("input").forEach(function (b) { b.checked = !!m[b.id]; });
+    }, function () {});
+  });
+})();
+</script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+const euros=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+let db=null,gens=[],dep=[],rendus=[],pret={p:false,d:false,r:false};
+const boutons=()=>document.querySelectorAll('#comptes form button');
+boutons().forEach(b=>b.disabled=true);
+const dire=t=>$('etat').textContent=t;
+const nom=id=>(gens.find(g=>g.id===id)||{}).nom||'?';
+function el(tag,texte,cls){const e=document.createElement(tag);if(texte!=null)e.textContent=texte;if(cls)e.className=cls;return e}
+async function ecrire(f){try{await f();dire('');return true}catch(e){dire('Non enregistré. Vérifiez que vous avez le droit de modifier cette page, puis réessayez.');return false}}
+function supprimer(chemin){
+  const b=el('button','Supprimer');b.type='button';
+  b.onclick=()=>{if(b.dataset.sur){const t=b.parentNode.firstChild.textContent;return ecrire(()=>db.doc(chemin).delete()).then(ok=>ok&&noter('a supprimé : '+t))}b.dataset.sur=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.sur;b.textContent='Supprimer'},4000)};
+  return b;
+}
+function marquer(de,a,c,offert){
+  const t=offert?'Offrir':'Remboursé ?';
+  const b=el('button',t);b.type='button';
+  b.onclick=()=>{if(b.dataset.sur){b.disabled=true;return ecrire(()=>db.doc('remboursements/'+id()).set({de,a,centimes:c,offert,cree:Date.now()})).then(ok=>ok&&noter((offert?'a offert : ':'a noté remboursé : ')+de+' → '+a+', '+euros(c)))}b.dataset.sur=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.sur;b.textContent=t},4000)};
+  return b;
+}
+function basculer(d){
+  const b=el('button',d.offert?'Ne plus offrir':'Offrir');b.type='button';
+  b.onclick=()=>ecrire(()=>db.doc('depenses/'+d.id).update({offert:!d.offert})).then(ok=>ok&&noter((d.offert?'n’offre plus : ':'a offert : ')+d.quoi));
+  return b;
+}
+function ligne(liste,gauche,...droite){const li=el('li');li.append(el('span',gauche),...droite);$(liste).append(li)}
+function afficher(){
+  ['personnes','remb','faits','offerts','liste'].forEach(i=>$(i).replaceChildren());
+  const FOYERS=[['Marielle et Laurent',['marielle','laurent'],['malo','julie','chloé']],['Alexandre et Sara',['alexandre','sara'],['evangéline','ethan','elinoam']],['Roudy et Marie',['roudy','marie'],[]]];
+  const s={},poids={},foyer={};
+  const adultes=gens.filter(g=>!FOYERS.some(f=>f[2].includes(g.nom.trim().toLowerCase())));
+  gens.forEach(g=>{const n=g.nom.trim().toLowerCase(),f=FOYERS.find(f=>f[1].includes(n)||f[2].includes(n)),k=f?f[0]:g.nom;foyer[g.id]=k;s[k]=0;poids[k]=(poids[k]||0)+1});
+  const parts=Object.values(poids).reduce((a,b)=>a+b,0);
+  let total=0;
+  dep.forEach(d=>{
+    if(d.offert||!(d.par in foyer)||!Number.isInteger(d.centimes))return;
+    total+=d.centimes;s[foyer[d.par]]+=d.centimes;
+    let cumul=0,avant=0;
+    for(const k in s){cumul+=poids[k];const c=Math.round(d.centimes*cumul/parts);s[k]-=c-avant;avant=c}
+  });
+  adultes.forEach(g=>{
+    const utilise=dep.some(d=>d.par===g.id);
+    ligne('personnes',g.nom,...(utilise?[]:[supprimer('personnes/'+g.id)]));
+  });
+  rendus.forEach(r=>{if(r.de in s&&r.a in s){s[r.de]+=r.centimes;s[r.a]-=r.centimes}});
+  rendus.forEach(r=>ligne(r.offert?'offerts':'faits',r.de+' → '+r.a,el('strong',euros(r.centimes)),supprimer('remboursements/'+r.id)));
+  if(!rendus.some(r=>!r.offert))ligne('faits','Aucun remboursement noté pour le moment.');
+  const doit=Object.entries(s).filter(x=>x[1]<0).map(x=>[x[0],-x[1]]),recoit=Object.entries(s).filter(x=>x[1]>0);
+  let i=0,j=0;
+  while(i<doit.length&&j<recoit.length){
+    const m=Math.min(doit[i][1],recoit[j][1]);
+    ligne('remb',doit[i][0]+(doit[i][0].includes(' et ')?' donnent à ':' donne à ')+recoit[j][0],el('strong',euros(m)),marquer(doit[i][0],recoit[j][0],m,false),marquer(doit[i][0],recoit[j][0],m,true));
+    doit[i][1]-=m;recoit[j][1]-=m;
+    if(!doit[i][1])i++;if(!recoit[j][1])j++;
+  }
+  if(!$('remb').children.length)ligne('remb','Rien à rembourser pour le moment.');
+  $('total').textContent=dep.length?'Total : '+euros(total):'Aucune dépense. Ajoutez la première ci-dessus.';
+  dep.forEach(d=>ligne('liste',d.quoi+', payé par '+nom(d.par)+(d.offert?' (offert)':''),el('strong',euros(d.centimes)),basculer(d),supprimer('depenses/'+d.id)));
+  dep.filter(d=>d.offert).forEach(d=>ligne('offerts',d.quoi+', offert par '+nom(d.par),el('strong',euros(d.centimes))));
+  if(!rendus.some(r=>r.offert)&&!dep.some(d=>d.offert))ligne('offerts','Rien d’offert pour le moment.');
+  const choisi=$('payeur').value;
+  $('payeur').replaceChildren(new Option('Choisir…',''),...adultes.map(g=>new Option(g.nom,g.id)));
+  $('payeur').value=gens.some(g=>g.id===choisi)?choisi:'';
+}
+afficher();
+try{db=await claude.use('db')}catch(e){}
+if(!db){dire('Les comptes partagés ne sont pas disponibles ici. La base de données n’est pas encore configurée.');return}
+const delai=setTimeout(()=>dire('Le chargement prend du temps. Vérifiez votre connexion.'),10000);
+function suivre(col,cle,recevoir){
+  db.collection(col).onSnapshot(snap=>{
+    recevoir(snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.cree-b.cree));
+    pret[cle]=true;
+    if(pret.p&&pret.d&&pret.r){clearTimeout(delai);dire('');boutons().forEach(b=>b.disabled=false)}
+    afficher();
+  },()=>{clearTimeout(delai);dire('Impossible de lire les comptes. Rechargez la page.')});
+}
+suivre('personnes','p',l=>gens=l);
+suivre('depenses','d',l=>dep=l);
+suivre('remboursements','r',l=>rendus=l);
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+$('fp').onsubmit=async e=>{
+  e.preventDefault();const n=$('nom').value.trim();if(!n)return;
+  if(gens.some(g=>g.nom.toLowerCase()===n.toLowerCase()))return dire(n+' est déjà dans la liste.');
+  $('nom').value='';
+  if(!await ecrire(()=>db.doc('personnes/'+id()).set({nom:n,cree:Date.now()})))$('nom').value=n;else noter('a ajouté le participant : '+n);
+};
+$('fd').onsubmit=async e=>{
+  e.preventDefault();
+  const c=Math.round(Number($('prix').value.replace(/[\s€]/g,'').replace(',','.'))*100);
+  if(!(c>0))return dire('Entrez un montant, par exemple 45,50.');
+  const d={quoi:$('quoi').value.trim(),centimes:c,par:$('payeur').value,cree:Date.now()};
+  if(await ecrire(()=>db.doc('depenses/'+id()).set(d))){noter('a ajouté la dépense : '+d.quoi+', '+euros(d.centimes));$('quoi').value='';$('prix').value=''}
+};
+})();
+</script>
+
+<style>
+.nav a[aria-current=page]{background:var(--night-brass);color:var(--night)}
+.onglets{display:flex;gap:.5rem;margin-top:1.5rem;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:.6rem 0;z-index:2}
+.onglets button{flex:1;font:700 .95rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.6rem .2rem;cursor:pointer}
+.onglets button[aria-pressed=true]{background:var(--night);color:var(--night-ink);border-color:var(--night)}
+</style>
+<script>
+(function(){
+  var jours=document.querySelectorAll('#menu .day');
+  var barre=document.createElement('div');barre.className='onglets';
+  document.querySelectorAll('#menu .days, #menu .legend').forEach(function(e){e.hidden=true});
+  function voir(i){
+    jours.forEach(function(j,k){j.hidden=k!==i});
+    barre.querySelectorAll('button').forEach(function(b,k){b.setAttribute('aria-pressed',k===i)});
+  }
+  ['Mer. 23','Jeu. 24','Ven. 25','Sam. 26'].forEach(function(t,i){
+    var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){voir(i)};barre.appendChild(b);
+  });
+  jours[0].before(barre);
+  var d=new Date(),n=d.getDate()-23;
+  voir(d.getMonth()===11&&n>=0&&n<4?n:0);
+  var parties=document.querySelectorAll('section.part'),liens=document.querySelectorAll('.nav a');
+  function onglet(){
+    var h=location.hash.slice(1);
+    if(['menu','recettes','courses','comptes','historique'].indexOf(h)<0)h='menu';
+    parties.forEach(function(p){p.hidden=p.id!==h});
+    liens.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false')});
+  }
+  onglet();
+  addEventListener('hashchange',function(){onglet();var s=document.getElementById(location.hash.slice(1));if(s)s.scrollIntoView()});
+})();
+</script>
+<style>
+.statut{display:inline-block;margin-left:.5rem;font:700 .75rem var(--body);color:var(--buoy);background:none;border:1px solid currentColor;border-radius:2rem;padding:.2rem .6rem;cursor:pointer;vertical-align:middle}
+.statut[data-e="1"]{color:var(--brass)}
+.statut[data-e="2"]{color:#fff;background:#1d7354;border-color:#1d7354}
+.charge{margin-left:.4rem;font:.75rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:2rem;padding:.2rem .4rem;max-width:11rem;vertical-align:middle}
+.par{margin-left:.4rem;font:italic .75rem var(--body);opacity:.8}
+.meal.fete .statut[data-e="1"]{color:var(--night-brass)}
+.modif{margin-top:.6rem;font:700 .95rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.6rem 1rem;cursor:pointer}
+#menu [contenteditable]{outline:1px dashed var(--buoy);outline-offset:2px;min-width:3rem;min-height:1.2em}
+#menu span[contenteditable]{display:inline-block}
+</style>
+<script>
+(function(){
+  if(!window.claude)return;
+  document.querySelectorAll('#menu .courses dd').forEach(function(dd){
+    [].slice.call(dd.childNodes).forEach(function(n){
+      if(n.nodeType===3&&n.textContent.trim()){var s=document.createElement('span');n.before(s);s.appendChild(n)}
+    });
+  });
+  document.querySelectorAll('#menu .courses dd li').forEach(function(li){var s=document.createElement('span');while(li.firstChild)s.appendChild(li.firstChild);li.appendChild(s)});
+  var textes=document.querySelectorAll('#menu .meal h3, #menu .courses dd li > span, #menu .courses dd small, #menu .courses dd > span');
+  var etats=['À prévoir','Commandé','Prêt'];
+  var plats=[].filter.call(document.querySelectorAll('#menu .courses dd, #menu .courses dd li'),function(e){return !e.querySelector('ul')});
+  var statuts=plats.map(function(p){
+    var b=document.createElement('button');b.type='button';b.className='statut';b.dataset.e=0;b.textContent=etats[0];b.disabled=true;p.appendChild(b);
+    var s=document.createElement('select');s.className='charge';s.disabled=true;s.setAttribute('aria-label','Qui s’en occupe');
+    s.add(new Option('Qui s’en occupe ?',''));[].slice.call(document.getElementById('moi').options,1).forEach(function(o){s.add(new Option(o.value,o.value))});
+    var v=document.createElement('em');v.className='par';p.append(s,v);b.charge=s;b.valide=v;b.par='';return b;
+  });
+  function montrer(b,n,par){b.dataset.e=n;b.textContent=etats[n];b.par=par||'';b.valide.textContent=n&&b.par?'validé par '+b.par:''}
+  function intitule(p){var c=p.cloneNode(true);c.querySelectorAll('.statut,.charge,.par').forEach(function(x){x.remove()});return c.textContent.trim()}
+  window.claude.use('db').then(function(db){
+    if(!db)return;
+    statuts.forEach(function(b,i){
+      var s=b.charge;b.disabled=s.disabled=false;
+      function garder(){return db.doc('plats/p'+i).set({etat:Number(b.dataset.e),par:b.par,charge:s.value})}
+      var charge='';
+      s.onchange=function(){
+        garder().then(function(){charge=s.value;noter('a confié « '+intitule(plats[i])+' » à '+(s.value||'personne'))},function(){s.value=charge});
+      };
+      b.onclick=function(){
+        var avant=Number(b.dataset.e),ancien=b.par,n=(avant+1)%3;
+        montrer(b,n,document.getElementById('moi').value||'Quelqu’un');
+        garder().then(function(){noter('a marqué « '+intitule(plats[i])+' » : '+etats[n])},function(){montrer(b,avant,ancien)});
+      };
+    });
+    db.collection('plats').onSnapshot(function(c){
+      c.docs.forEach(function(d){var b=statuts[Number(d.id.slice(1))],x=d.data();if(b&&etats[x.etat]){montrer(b,x.etat,x.par);b.charge.value=x.charge||''}});
+    },function(){});
+  });
+  window.claude.use('db').then(function(db){
+    if(!db)return;
+    var actif=false,connus=[];
+    var bouton=document.createElement('button');bouton.type='button';bouton.className='modif';bouton.textContent='Modifier le menu';
+    var etat=document.createElement('p');etat.setAttribute('role','status');
+    document.querySelector('#menu .day').before(bouton,etat);
+    bouton.onclick=function(){
+      actif=!actif;bouton.textContent=actif?'Terminer les modifications':'Modifier le menu';
+      textes.forEach(function(e){if(actif)e.setAttribute('contenteditable','true');else e.removeAttribute('contenteditable')});
+    };
+    textes.forEach(function(e,i){
+      connus[i]=e.textContent;
+      e.addEventListener('keydown',function(k){if(k.key==='Enter'){k.preventDefault();e.blur()}});
+      e.addEventListener('blur',function(){
+        var t=e.textContent.trim();
+        if(t===connus[i].trim())return;
+        db.doc('menu/t'+i).set({texte:t}).then(function(){noter('a modifié le menu : « '+connus[i].trim()+' » devient « '+t+' »');connus[i]=t;etat.textContent='Enregistré.'},function(){e.textContent=connus[i];etat.textContent='Non enregistré. Vérifiez que vous avez le droit de modifier cette page.'});
+      });
+    });
+    db.collection('menu').onSnapshot(function(s){
+      s.docs.forEach(function(d){
+        var i=Number(d.id.slice(1)),e=textes[i],t=d.data().texte;
+        if(e&&typeof t==='string'&&document.activeElement!==e){e.textContent=t;connus[i]=t}
+      });
+    },function(){etat.textContent='Impossible de charger les modifications du menu. Rechargez la page.'});
+  });
+})();
+</script>
+<script>
+(function(){
+  var choix=document.getElementById('moi'),base=null;
+  ['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'].forEach(function(n){choix.add(new Option(n,n));document.querySelectorAll('.charge').forEach(function(s){s.add(new Option(n,n))})});
+  try{choix.value=localStorage.getItem('moi-noel')||''}catch(e){}
+  choix.onchange=function(){try{localStorage.setItem('moi-noel',choix.value)}catch(e){}};
+  window.noter=function(quoi){
+    if(base)base.doc('journal/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set({qui:choix.value||'Quelqu’un',quoi:quoi,cree:Date.now()}).catch(function(){});
+  };
+  if(window.claude)window.claude.use('db').then(function(db){
+    if(!db)return;
+    base=db;
+    db.collection('journal').orderBy('cree','desc').limit(100).onSnapshot(function(s){
+      document.getElementById('journal').replaceChildren.apply(document.getElementById('journal'),s.docs.map(function(d){
+        var x=d.data(),li=document.createElement('li');
+        li.textContent=new Date(x.cree).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' : '+x.qui+' '+x.quoi;
+        return li;
+      }));
+    },function(){});
+  });
+})();
+</script>
+<style>
+.scene,.pic,.pics,footer svg{display:none}
+.wrap{max-width:44rem}
+.hero .wrap{padding-block:1.5rem 1.25rem;gap:.6rem}
+.hero h1{font-size:clamp(2.2rem,8vw,3rem)}
+.hero p{display:none}
+.hero label{font-size:.85rem;color:var(--night-muted)}
+.nav a{border-color:var(--night-line);color:var(--night-ink);padding:.4rem .8rem}
+.part{padding-block:1.5rem 1rem}
+.part>h2{font-style:normal;font-size:1.6rem}
+.day{padding-block:1rem 0}
+.day>header{border-bottom-width:1px}
+.day>header .num{font-size:2.2rem}
+.day>header .dow{font-size:1.2rem}
+.meals,.recipes{grid-template-columns:1fr;gap:1rem}
+.meal,.meal.fete{display:block;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+.meal h3,.meal.fete h3{font-size:1.35rem;font-style:normal}
+.meal.fete .when,.meal.fete .courses dt{color:var(--brass)}
+.meal.fete .courses>div{border-color:var(--line)}
+.meal.fete .courses dd small,.meal.fete .todo{color:var(--muted)}
+.meal.fete .statut[data-e="1"]{color:var(--brass)}
+.courses>div{grid-template-columns:1fr;gap:.2rem;padding-block:.8rem}
+.courses dd,.courses dd ul{font-family:var(--body);font-size:1rem}
+.courses dd ul li{padding:.55rem 0}
+.courses dd ul li+li{border-top:1px dashed var(--line)}
+.courses dd ul li::before{display:none}
+.courses dd ul li,.courses dd:not(:has(ul)){display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.courses dd li>span:first-child,.courses dd>span,.courses dd>small{flex-basis:100%}
+.statut,.charge,.par{margin:0}
+.statut,.charge{min-height:2rem}
+.recipe,#comptes .bloc{border-radius:14px}
+#comptes .bloc{max-width:none}
+#journal{list-style:none;padding:0;margin:0}
+#journal li{padding:.55rem 0;border-top:1px solid var(--line);font-size:.92rem}
+</style>
+</body></html>
