@@ -2124,14 +2124,22 @@ $('fd').onsubmit=async e=>{
       }
     }
 
-    creer('p'+i, p, initiaux);
+    var parentRow = p.closest('.menu-base-row, .courses>div');
+    if (parentRow && parentRow.dataset.menuRowId) {
+      p.dataset.platKey = parentRow.dataset.menuRowId;
+    }
+    var cle = p.dataset.platKey || ('p' + i);
+    creer(cle, p, initiaux);
+    blocs.set('p' + i, blocs.get(cle));
+    blocs.set('base-' + i, blocs.get(cle));
   });
   function ajouts(){
-    document.querySelectorAll('#menu .menu-row-added, #menu .courses dd, #menu .courses dd li').forEach(function(row){
-      var cle=row.dataset.itemId||row.dataset.menuRowId;
-      if(!cle||blocs.has(cle))return;
-      var target=row.querySelector('dd')||row;
-      creer(cle,target,[]);
+    document.querySelectorAll('#menu .menu-row-added, #menu .courses dd, #menu .courses dd li').forEach(function(row, idx){
+      var parentRow = row.closest('.menu-base-row, .courses>div');
+      var cle = row.dataset.itemId || row.dataset.menuRowId || row.dataset.platKey || (parentRow && parentRow.dataset.menuRowId) || ('p' + idx) || ('base-' + idx);
+      if(!cle || blocs.has(cle)) return;
+      var target = row.querySelector('dd') || row;
+      creer(cle, target, []);
     });
     peindre();
   }
