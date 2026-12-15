@@ -1207,9 +1207,9 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
     <h2>Le partage des prix</h2>
     <p class="intro">Notez qui a payé quoi, la page fait les comptes. Ils sont communs à tous. Les comptes se font par foyer : les enfants comptent chacun pour une part, payée par leurs parents.</p>
 <p id="etat" role="status">Chargement…</p>
-<div class="bloc">
-<h3>Qui participe ?</h3>
-<form id="fp" class="rang"><input id="nom" placeholder="Prénom" aria-label="Prénom" maxlength="30" required><button>Ajouter</button></form>
+<div class="bloc" id="bloc-participant" hidden>
+<h3>Ajouter un participant</h3>
+<form id="fp" class="rang"><input id="nom" placeholder="Prénom" aria-label="Prénom" maxlength="30" required><input id="parts" inputmode="decimal" value="1" aria-label="Nombre de parts" style="max-width:5rem" required><button>Ajouter</button></form>
 <ul id="personnes"></ul>
 </div>
 
@@ -1561,7 +1561,7 @@ function afficher(){
   const FOYERS=[['Marielle et Laurent',['marielle','laurent'],['malo','julie','chloé']],['Alexandre et Sara',['alexandre','sara'],['evangéline','ethan','elinoam']],['Roudy et Marie',['roudy','marie'],[]]];
   const s={},poids={},foyer={};
   const adultes=gens.filter(g=>!FOYERS.some(f=>f[2].includes(g.nom.trim().toLowerCase())));
-  gens.forEach(g=>{const n=g.nom.trim().toLowerCase(),f=FOYERS.find(f=>f[1].includes(n)||f[2].includes(n)),k=f?f[0]:g.nom;foyer[g.id]=k;s[k]=0;poids[k]=(poids[k]||0)+1});
+  gens.forEach(g=>{const n=g.nom.trim().toLowerCase(),f=FOYERS.find(f=>f[1].includes(n)||f[2].includes(n)),k=f?f[0]:g.nom;foyer[g.id]=k;s[k]=0;poids[k]=(poids[k]||0)+(Number(g.parts)>0?Number(g.parts):1)});
   const parts=Object.values(poids).reduce((a,b)=>a+b,0);
   let total=0;
   dep.forEach(d=>{
@@ -1571,9 +1571,9 @@ function afficher(){
     for(const k in s){cumul+=poids[k];const c=Math.round(d.centimes*cumul/parts);s[k]-=c-avant;avant=c}
   });
   const proposition=p=>p?el('small','proposé par '+p,'propose'):null;
-  adultes.forEach(g=>{
-    const utilise=dep.some(d=>d.par===g.id);
-    ligne('personnes',g.nom,...(g.proposePar?[proposition(g.proposePar)]:[]),...(utilise?[]:[supprimer('personnes/'+g.id)]));
+  gens.filter(g=>(g.proposePar||g.parts)&&foyer[g.id]===g.nom).forEach(g=>{
+    const utilise=dep.some(d=>d.par===g.id),p=Number(g.parts)>0?Number(g.parts):1;
+    ligne('personnes',g.nom+' : '+String(p).replace('.',',')+(p>1?' parts':' part'),...(g.proposePar?[proposition(g.proposePar)]:[]),...(utilise?[]:[supprimer('personnes/'+g.id)]));
   });
   rendus.forEach(r=>{if(r.de in s&&r.a in s){s[r.de]+=r.centimes;s[r.a]-=r.centimes}});
   rendus.forEach(r=>ligne(r.offert?'offerts':'faits',r.de+' → '+r.a,...(r.proposePar?[proposition(r.proposePar)]:[]),el('strong',euros(r.centimes)),supprimer('remboursements/'+r.id)));
@@ -1601,6 +1601,10 @@ if(!db){dire('Les comptes partagés ne sont pas disponibles ici. La base de donn
 const delai=setTimeout(()=>dire('Le chargement prend du temps. Vérifiez votre connexion.'),10000);
 function suivre(col,cle,recevoir){
   db.collection(col).onSnapshot(snap=>{
+    if(col==='personnes'&&!snap.docs.length&&!(snap.metadata&&snap.metadata.fromCache)&&!window.__semePersonnes){
+      window.__semePersonnes=true;
+      ['Marie','Malo','Julie','Chloé','Marielle','Laurent','Alexandre','Sara','Pierre-Emmanuel','Roudy','Ethan','Evangéline','Elinoam'].forEach((n,i)=>db.doc('personnes/p'+(100+i)).set({nom:n,cree:i+1}).catch(()=>{}));
+    }
     recevoir(snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.cree-b.cree));
     pret[cle]=true;
     if(pret.p&&pret.d&&pret.r){clearTimeout(delai);dire('');boutons().forEach(b=>b.disabled=false)}
@@ -1614,9 +1618,10 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 $('fp').onsubmit=async e=>{
   e.preventDefault();const n=$('nom').value.trim();if(!n)return;
   if(gens.some(g=>g.nom.toLowerCase()===n.toLowerCase()))return dire(n+' est déjà dans la liste.');
+  const pp=Number(String($('parts').value).replace(',','.'));if(!(pp>0&&pp<=20))return dire('Indiquez un nombre de parts, par exemple 1 ou 0,5.');
   const proposePar=window.auteur?window.auteur():'';if(!proposePar)return;
-  $('nom').value='';
-  if(!await ecrire(()=>db.doc('personnes/'+id()).set({nom:n,cree:Date.now(),proposePar})))$('nom').value=n;else noter('a ajouté le participant : '+n);
+  $('nom').value='';$('parts').value='1';
+  if(!await ecrire(()=>db.doc('personnes/'+id()).set({nom:n,parts:pp,cree:Date.now(),proposePar})))$('nom').value=n;else noter('a ajouté le participant : '+n);
 };
 $('fd').onsubmit=async e=>{
   e.preventDefault();
@@ -3405,4 +3410,21 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 .ap-statut .ap-haut{display:flex;flex-wrap:wrap;gap:.4rem .5rem}
 </style>
 
+<script>
+(function(){
+  function init(){
+    var sec=document.getElementById('comptes'),bloc=document.getElementById('bloc-participant');
+    if(!sec||!bloc)return;
+    var mod=[].slice.call(sec.querySelectorAll('button')).find(function(b){return /Modifier les titres/i.test(b.textContent)});
+    if(!mod||document.getElementById('btn-participant'))return;
+    var b=document.createElement('button');b.type='button';b.id='btn-participant';b.className=mod.className;
+    b.textContent='+';b.setAttribute('aria-label','Ajouter un participant (prénom et coefficient)');b.title='Ajouter un participant';
+    b.style.cssText='margin-left:.4rem;min-width:2.4rem;font-size:1.1rem;font-weight:700';
+    mod.after(b);
+    b.onclick=function(){bloc.hidden=!bloc.hidden;if(!bloc.hidden){var i=document.getElementById('nom');i&&i.focus()}};
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,300)});else setTimeout(init,300);
+  setTimeout(init,1500);
+})();
+</script>
 </body></html>
