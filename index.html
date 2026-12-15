@@ -1226,7 +1226,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 <div class="bloc"><h3>Les dépenses</h3><p id="total" class="doux"></p><ul id="liste"></ul></div>
 <div class="bloc"><h3>Qui doit quoi</h3><ul id="remb"></ul></div>
 <div class="bloc"><h3>Remboursé</h3><ul id="faits"></ul></div>
-<div class="bloc"><h3>Offert</h3><ul id="offerts"></ul></div>
+<div class="bloc" hidden><h3>Offert</h3><ul id="offerts"></ul></div>
 
   </section>
 
@@ -1565,7 +1565,7 @@ function afficher(){
   const parts=Object.values(poids).reduce((a,b)=>a+b,0);
   let total=0;
   dep.forEach(d=>{
-    if(d.offert||!(d.par in foyer)||!Number.isInteger(d.centimes))return;
+    if(!(d.par in foyer)||!Number.isInteger(d.centimes))return;
     total+=d.centimes;s[foyer[d.par]]+=d.centimes;
     let cumul=0,avant=0;
     for(const k in s){cumul+=poids[k];const c=Math.round(d.centimes*cumul/parts);s[k]-=c-avant;avant=c}
@@ -1582,13 +1582,13 @@ function afficher(){
   let i=0,j=0;
   while(i<doit.length&&j<recoit.length){
     const m=Math.min(doit[i][1],recoit[j][1]);
-    ligne('remb',doit[i][0]+(doit[i][0].includes(' et ')?' donnent à ':' donne à ')+recoit[j][0],el('strong',euros(m)),marquer(doit[i][0],recoit[j][0],m,false),marquer(doit[i][0],recoit[j][0],m,true));
+    ligne('remb',doit[i][0]+(doit[i][0].includes(' et ')?' donnent à ':' donne à ')+recoit[j][0],el('strong',euros(m)),marquer(doit[i][0],recoit[j][0],m,false));
     doit[i][1]-=m;recoit[j][1]-=m;
     if(!doit[i][1])i++;if(!recoit[j][1])j++;
   }
   if(!$('remb').children.length)ligne('remb','Rien à rembourser pour le moment.');
   $('total').textContent=dep.length?'Total : '+euros(total):'Aucune dépense. Ajoutez la première ci-dessus.';
-  dep.forEach(d=>ligne('liste',d.quoi+', payé par '+nom(d.par)+(d.offert?' (offert)':''),...(d.proposePar?[proposition(d.proposePar)]:[]),el('strong',euros(d.centimes)),basculer(d),supprimer('depenses/'+d.id)));
+  dep.forEach(d=>ligne('liste',d.quoi+', payé par '+nom(d.par),...(d.proposePar?[proposition(d.proposePar)]:[]),el('strong',euros(d.centimes)),supprimer('depenses/'+d.id)));
   dep.filter(d=>d.offert).forEach(d=>ligne('offerts',d.quoi+', offert par '+nom(d.par),...(d.proposePar?[proposition(d.proposePar)]:[]),el('strong',euros(d.centimes))));
   if(!rendus.some(r=>r.offert)&&!dep.some(d=>d.offert))ligne('offerts','Rien d’offert pour le moment.');
   const choisi=$('payeur').value;
