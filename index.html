@@ -1186,8 +1186,8 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 
   <section class="part" id="todolist">
     <h2>To do list</h2>
-    <p class="intro">Les tâches sont partagées et modifiables par toute la famille. Rouge : à faire. Vert : fait.</p>
-    <div class="onglets" id="todo-tabs" style="margin-bottom:1rem">
+    <p class="intro">Les tâches sont partagées et modifiables par toute la famille. Rouge : à faire. Vert : fait. Les tâches faites descendent automatiquement en bas de la liste.</p>
+    <div class="onglets" id="todo-tabs" hidden style="margin-bottom:1rem">
       <button type="button" aria-pressed="true" data-tab="afaire">À faire</button>
       <button type="button" aria-pressed="false" data-tab="fait">Déjà fait</button>
     </div>
@@ -2651,7 +2651,7 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
     function rendreTodoList(){
       var snapshot=window._dernierSnapshotTodo;
       if(!snapshot)return;
-      var actifs=new Set(),docs=snapshot.docs.map(function(d){return {id:d.id,data:d.data()}}).filter(function(x){return x.id.indexOf('todo-')===0&&x.data.texte&&!x.data.supprime}).sort(function(a,b){return (a.data.cree||0)-(b.data.cree||0)});
+      var actifs=new Set(),docs=snapshot.docs.map(function(d){return {id:d.id,data:d.data()}}).filter(function(x){return x.id.indexOf('todo-')===0&&x.data.texte&&!x.data.supprime}).sort(function(a,b){return ((a.data.done?1:0)-(b.data.done?1:0))||((a.data.cree||0)-(b.data.cree||0))});
       docs.forEach(function(doc){
         actifs.add(doc.id);var row=todoRows.get(doc.id);
         if(!row){row=creerTache(doc.id,doc.data);todoRows.set(doc.id,row)}
@@ -2659,15 +2659,11 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
         row.peindre(doc.data.done);
         row.afficherResponsables(doc.data.responsables);
         attribution(row.auteur,doc.data.par);
-        if((todoFiltre==='fait'&&doc.data.done)||(todoFiltre==='afaire'&&!doc.data.done)){
-          todoList.appendChild(row.li);
-        }else{
-          row.li.remove();
-        }
+        todoList.appendChild(row.li);
       });
       todoRows.forEach(function(row,id){if(!actifs.has(id)){row.li.remove();todoRows.delete(id)}});
-      var visibles=docs.filter(function(doc){return (todoFiltre==='fait'&&doc.data.done)||(todoFiltre==='afaire'&&!doc.data.done)});
-      if(!visibles.length){var empty=document.createElement('li');empty.className='todo-vide';empty.textContent=todoFiltre==='afaire'?'Aucune tâche à faire !':'Aucune tâche terminée.';todoList.replaceChildren(empty)}
+      var visibles=docs;
+      if(!visibles.length){var empty=document.createElement('li');empty.className='todo-vide';empty.textContent='Aucune tâche pour le moment.';todoList.replaceChildren(empty)}
       else if(todoList.querySelector('.todo-vide'))todoList.querySelector('.todo-vide').remove();
     }
     window.addEventListener('todo-filtre-change',rendreTodoList);
@@ -2963,7 +2959,12 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
       b.textContent=base+(b===actif?' ('+n+')':'');
     });
   }
-  setInterval(compter,500);compter();
+  function total(){
+    var rows=document.querySelectorAll('#todo-liste .todo-row'),f=document.querySelectorAll('#todo-liste .todo-row.terminee').length,p=document.getElementById('todo-compte');
+    if(!p){p=document.createElement('p');p.id='todo-compte';p.style.cssText='margin:.2rem 0 .6rem;font-weight:700;color:var(--muted);font-size:.9rem';var l=document.getElementById('todo-liste');l.parentNode.insertBefore(p,l)}
+    p.textContent=rows.length?(rows.length-f)+' à faire · '+f+' faite'+(f>1?'s':''):'';
+  }
+  setInterval(total,500);total();
 })();
 </script>
 <script>
@@ -3446,6 +3447,11 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
   .nav{display:grid!important;grid-template-columns:repeat(3,1fr);gap:.4rem;padding:.5rem .6rem}
   .nav a{max-width:none;flex-direction:row;justify-content:center;gap:.45rem;padding:.45rem .3rem;font-size:.82rem;border-radius:.9rem;min-height:2.5rem}
   .nav a::before{width:1.2rem;height:1.2rem;flex:none}
+}
+
+@media (max-width:600px){
+  .nav a{background:color-mix(in srgb,var(--c) 9%,var(--paper));border:1.5px solid color-mix(in srgb,var(--c) 28%,transparent)}
+  .nav a[aria-current=page]{background:var(--c);border-color:var(--c)}
 }
 </style>
 
