@@ -2798,6 +2798,7 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 (function(){
   var titres=[].slice.call(document.querySelectorAll('#menu .meal h3'));
   var h3=titres.find(function(el){return el.textContent.trim().toLowerCase().indexOf('réveillon')>=0});
+  return; /* remplacé par la gestion commune des repas */
   if(!h3||!window.claude)return;
   var meal=h3.closest('.meal'),indexRepas=repasIndex(meal);
   function repasIndex(m){return [].slice.call(document.querySelectorAll('#menu .meal')).indexOf(m)}
