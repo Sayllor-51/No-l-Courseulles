@@ -237,6 +237,8 @@ input[type=text],input:not([type]),#payeur,.toast-selection select{min-width:0;m
 #journal li{padding:.6rem 0;font-size:.88rem;border-top:1px solid var(--line)}
 #journal li:first-child{border:0}
 #journal:empty{display:none}
+.journal-vider-wrap{text-align:center;margin:.8rem 0 0}
+#journal-vider{padding:.5rem 1rem;border:1.5px solid #b3262e;border-radius:2rem;background:#fff;color:#b3262e;font-weight:700;font-size:.82rem;cursor:pointer;max-width:100%}
 footer{margin-top:2rem;text-align:center;color:var(--muted);font-size:.9rem}
 footer svg{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
@@ -1231,6 +1233,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
     <h2>Qui a modifié quoi</h2>
     <p class="intro">Les 100 derniers changements. Choisissez votre prénom en haut de la page pour signer les vôtres.</p>
     <ul id="journal"></ul>
+    <p class="journal-vider-wrap"><button type="button" id="journal-vider">Remettre l’historique à zéro</button> <small id="journal-vider-etat" role="status"></small></p>
   </section>
 
   <footer>Joyeux Noël à tous, et bon appétit.</footer>
@@ -1910,6 +1913,24 @@ $('fd').onsubmit=async e=>{
   if(window.claude)window.claude.use('db').then(function(db){
     if(!db)return;
     base=db;
+    (function(){
+      var b=document.getElementById('journal-vider'),et=document.getElementById('journal-vider-etat');if(!b)return;
+      var t=null;
+      function vider(){
+        et.textContent='Suppression en cours…';
+        (function tour(){
+          db.collection('journal').limit(400).get().then(function(s){
+            if(!s.docs.length){et.textContent='Historique remis à zéro.';return}
+            var lot=db.batch();s.docs.forEach(function(d){lot.delete(db.doc('journal/'+d.id))});
+            return lot.commit().then(tour);
+          }).catch(function(){et.textContent='Impossible de supprimer (droits ou connexion). Réessayez.'});
+        })();
+      }
+      b.onclick=function(){
+        if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Sûr ? Cela efface tout l’historique pour tout le monde. Cliquez encore pour confirmer';t=setTimeout(function(){delete b.dataset.sur;b.textContent='Remettre l’historique à zéro'},6000);return}
+        clearTimeout(t);delete b.dataset.sur;b.textContent='Remettre l’historique à zéro';vider();
+      };
+    })();
     db.collection('journal').orderBy('cree','desc').limit(100).onSnapshot(function(s){
       document.getElementById('journal').replaceChildren.apply(document.getElementById('journal'),s.docs.map(function(d){
         var x=d.data(),li=document.createElement('li');
