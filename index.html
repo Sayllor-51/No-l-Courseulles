@@ -1906,7 +1906,7 @@ $('fd').onsubmit=async e=>{
     db.collection('menu').onSnapshot(function(s){
       s.docs.forEach(function(d){
         var x=d.data(),i=d.id.charAt(0)==='t'?Number(d.id.slice(1)):-1,e=textes[i],t=x.texte;
-        if(e&&(e.tagName==='SMALL'||/Monter\s*Descendre/i.test(String(t))))return;
+        if(e&&(e.tagName==='SMALL'||/Monter\s*Descendre/i.test(String(t))||(e.closest&&e.closest('.day>header, .when'))))return;
         if(e&&typeof t==='string'&&document.activeElement!==e){e.textContent=t;connus[i]=t;var attribution=e.nextElementSibling;if(attribution&&attribution.classList.contains('ligne-outils'))attribution=attribution.nextElementSibling;if(attribution&&attribution.classList.contains('propose'))attribution.textContent=x.par&&t.trim()!==initiaux[i]?'proposé par '+x.par:''}
       });
     },function(){etat.textContent='Impossible de charger les modifications du menu. Rechargez la page.'});
