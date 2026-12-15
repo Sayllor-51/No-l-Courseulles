@@ -2123,8 +2123,11 @@ $('fd').onsubmit=async e=>{
     row.append(modifier,retirer);return row;
   }
   function peindre(force){
+    var vus=new Set();
     blocs.forEach(function(b,cle){
-      var ids=b.initiaux.concat(Object.keys(docs).filter(function(id){return docs[id].plat===cle}));
+      if(vus.has(b))return;vus.add(b);
+      var cles=b.cles||[cle];
+      var ids=b.initiaux.concat(Object.keys(docs).filter(function(id){return cles.indexOf(docs[id].plat)>=0}));
       var articles=ids.map(function(id){
         var x=docs[id]||{};
         var localCoche = savedLocalIng[id] !== undefined ? savedLocalIng[id] : !!x.coche;
@@ -2155,6 +2158,7 @@ $('fd').onsubmit=async e=>{
     creer(cle, p, initiaux);
     blocs.set('p' + i, blocs.get(cle));
     blocs.set('base-' + i, blocs.get(cle));
+    if(blocs.get(cle))blocs.get(cle).cles=[cle,'p'+i,'base-'+i];
   });
   function ajouts(){
     document.querySelectorAll('#menu .menu-row-added, #menu .courses dd, #menu .courses dd li').forEach(function(row, idx){
