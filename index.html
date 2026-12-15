@@ -2006,7 +2006,7 @@ $('fd').onsubmit=async e=>{
       var coches={};ul.textContent='';
       s.docs.forEach(function(d){
         var x=d.data();coches[d.id]=x.coche;
-        if(!x.nom||x.supprime)return;
+        if(!x.nom||x.supprime||x.plat)return;
         var li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),b=document.createElement('button');
         c.type='checkbox';c.checked=!!x.coche;c.onchange=function(){var par=window.auteur?window.auteur():'';if(!par){c.checked=!c.checked;return}db.doc('courses/'+d.id).set({coche:c.checked,par:par},{merge:true}).then(function(){noter((c.checked?'a coché : ':'a décoché : ')+x.nom)},function(){c.checked=!c.checked;document.getElementById('signature').textContent='Impossible d’enregistrer. Réessayez.'})};
         l.append(c,' '+x.nom);var attribution=document.createElement('small');attribution.className='propose';attribution.textContent=x.par?'proposé par '+x.par:'';li.append(l,attribution);
@@ -2133,6 +2133,9 @@ $('fd').onsubmit=async e=>{
         var localCoche = savedLocalIng[id] !== undefined ? savedLocalIng[id] : !!x.coche;
         return {id:id,nom:x.nom||nomOrigine(id),coche:localCoche,supprime:!!x.supprime};
       }).filter(function(a){return a.nom&&!a.supprime});
+      var sg=JSON.stringify(articles.map(function(a){return [a.id,a.nom,a.coche]}));
+      if(!force&&b.sig===sg&&b.liste.childNodes.length)return;
+      b.sig=sg;
       var n=articles.filter(function(a){return a.coche}).length,t=articles.length;
       b.p.classList.toggle('ok',t>0&&n===t);b.p.classList.toggle('moyen',n>0&&n<t);
       b.titre.textContent=!t?'Courses : ajouter':(n===t?'✓ Courses faites ':'Courses ')+n+'/'+t;
@@ -2156,9 +2159,6 @@ $('fd').onsubmit=async e=>{
     }
     var cle = p.dataset.platKey || ('p' + i);
     creer(cle, p, initiaux);
-    blocs.set('p' + i, blocs.get(cle));
-    blocs.set('base-' + i, blocs.get(cle));
-    if(blocs.get(cle))blocs.get(cle).cles=[cle,'p'+i,'base-'+i];
   });
   function ajouts(){
     document.querySelectorAll('#menu .menu-row-added, #menu .courses dd, #menu .courses dd li').forEach(function(row, idx){
@@ -3072,7 +3072,7 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 
   /* lignes « Pour l'apéro » aux repas du 23 et du 24 midi (rien n'est ajouté au menu de base) */
   var cibles=[],apEquipes=[];
-  var apListes=[],apDb=null,apDocs={},apOuverts={};
+  var apListes=[],apDb=null,apDocs={},apOuverts={},tmA=null;
   var APNOMS=['Alexandre','Bonne-Maman','Chloé','Elinoam','Ethan','Evangéline','Grand-Père','Julie','Laurent','Malo','Marie','Marielle','Pierre-Emmanuel','Roudy','Sara'],APETATS=['À faire','Prévu','Fait'];
   GRIGNOTAGE.forEach(function(g){
     var jour=document.querySelectorAll('#menu .day')[g.jour],meal=jour&&jour.querySelector('.meal'),dl=meal&&meal.querySelector('dl.courses');
@@ -3136,24 +3136,29 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
       cibles.push({key:b.key,ids:b.ids,detail:false,place:function(d){var old=dd.querySelector('.ing[data-key="'+b.key+'"]');if(old)old.remove();sm.after(d)},existant:function(){return dd.querySelector('.ing[data-key="'+b.key+'"]')}});
     });
   });
+  var SIG={},tmP=null;
+  function sigDe(key,ids,det){return JSON.stringify(lignes(key,ids,det).map(function(a){return [a.id,a.nom,a.detail,a.coche]}))}
+  function planPeindre(){if(tmP)return;tmP=setTimeout(function(){tmP=null;peindre()},60)}
   function peindre(){
     apRendre();
     document.querySelectorAll('#menu li[data-toast-id]').forEach(function(li){
       var id=li.dataset.toastId,m=/^toast-(\d+)$/.exec(id),ids=m?(IDEES[Number(m[1])]||[]):[],key='ap-'+id,ancien=li.querySelector('.ing');
       if(occupe(ancien))return;
+      var sg=sigDe(key,ids,false);if(ancien&&SIG[key]===sg)return;SIG[key]=sg;
       if(ancien)ancien.remove();
       li.appendChild(bloc(key,ids,false,false));
     });
     cibles.forEach(function(c){
       var ex=c.existant();if(occupe(ex))return;
+      var sg=sigDe(c.key,c.ids,c.detail);if(ex&&SIG[c.key]===sg)return;SIG[c.key]=sg;
       c.place(bloc(c.key,c.ids,c.detail,!!c.ouvert));
     });
   }
-  addEventListener('menu-rendu',peindre);
+  addEventListener('menu-rendu',planPeindre);
   window.claude.use('db').then(function(d){
     if(!d)return;db=d;
-    apDb=d;d.collection('menu').onSnapshot(function(s){apDocs={};s.docs.forEach(function(x){if(x.id.indexOf('aplig-')===0)apDocs[x.id]=x.data()});apRendre()},function(){});
-    d.collection('courses').onSnapshot(function(s){docs={};s.docs.forEach(function(x){docs[x.id]=x.data()});peindre()},function(){});
+    apDb=d;d.collection('menu').onSnapshot(function(s){apDocs={};s.docs.forEach(function(x){if(x.id.indexOf('aplig-')===0)apDocs[x.id]=x.data()});if(!tmA){tmA=setTimeout(function(){tmA=null;apRendre()},60)}},function(){});
+    d.collection('courses').onSnapshot(function(s){docs={};s.docs.forEach(function(x){docs[x.id]=x.data()});planPeindre()},function(){});
   });
   peindre();
 })();
@@ -3236,7 +3241,7 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
   function tout(){document.querySelectorAll('#recettes .recipe').forEach(dessin)}
   tout();
   var cible=document.querySelector('#recettes');
-  if(cible&&window.MutationObserver)new MutationObserver(function(){tout()}).observe(cible,{childList:true,subtree:true});
+  if(cible&&window.MutationObserver)(function(){var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;tout()},150)}).observe(cible,{childList:true,subtree:true})})();
 })();
 </script>
 <style>
@@ -3306,7 +3311,7 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
   if(window.claude)window.claude.use('db').then(function(d){db=d});
   tout();
   var m=document.getElementById('menu');
-  if(m&&window.MutationObserver)new MutationObserver(tout).observe(m,{childList:true,subtree:true});
+  if(m&&window.MutationObserver)(function(){var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;tout()},150)}).observe(m,{childList:true,subtree:true})})();
   setTimeout(tout,400);
 })();
 </script>
