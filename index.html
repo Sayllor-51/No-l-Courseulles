@@ -450,7 +450,6 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
 
   <section class="part" id="menu">
     <h2>Le menu jour par jour</h2>
-    <p class="intro">Trois repas de fête, entourés de repas simples.</p>
     <div class="days">
       <div>
         <div class="num">23</div><div class="dow">mercredi</div>
@@ -505,7 +504,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
             <dl class="courses">
               <div><dt class="label">Entrée</dt><dd>Salade d’endives, pomme et noix</dd></div>
               <div><dt class="label">Plat</dt><dd>Saucisses aux lentilles</dd></div>
-              <div><dt class="label">Fromage</dt><dd>Plateau de fromages affinés (Comté, Chèvre cendré, Camembert au lait cru)</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages affinés</dd></div>
               <div><dt class="label">Dessert</dt><dd>Corbeille de fruits de saison</dd></div>
             </dl>
           </div>
@@ -530,7 +529,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
             <h3>Le déjeuner tout simple</h3>
             <dl class="courses">
               <div><dt class="label">Plat</dt><dd>Quiches lorraines géantes et salade verte</dd></div>
-              <div><dt class="label">Fromage</dt><dd>Plateau de fromages (Saint-Nectaire, Cantal, Reblochon)</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages</dd></div>
               <div><dt class="label">Dessert</dt><dd>Tartes aux pommes</dd></div>
             </dl>
           </div>
@@ -578,7 +577,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
               <div><dt class="label">Entrée</dt><dd>Salade de mâche, chèvre chaud et gésiers de canard confits</dd></div>
               <div><dt class="label">Plat</dt><dd>Cuisses de canard confites, pommes de terre sautées et haricots verts</dd></div>
               <div><dt class="label">Salade</dt><dd>Salade verte croquante</dd></div>
-              <div><dt class="label">Fromage</dt><dd>Plateau de fromages fins (Brillat-Savarin, Comté affiné, Roquefort)</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages fins</dd></div>
               <div><dt class="label">Dessert</dt><dd>Bûches glacées</dd></div>
             </dl>
           </div>
@@ -648,7 +647,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
               </dd></div>
               <div><dt class="label">Entrée</dt><dd>Grand plateau de fruits de mer royal (huîtres, langoustines, bulots, crevettes)</dd></div>
               <div><dt class="label">Plat</dt><dd>Dinde farcie aux marrons, marrons glacés et haricots verts</dd></div>
-              <div><dt class="label">Fromage</dt><dd>Plateau de fromages de fête (Époisses, Comté affiné, Valençay, Beaufort)</dd></div>
+              <div><dt class="label">Fromage</dt><dd>Plateau de fromages de fête</dd></div>
               <div><dt class="label">Dessert</dt><dd>Bûches de Noël pâtissières traditionnelles</dd></div>
             </dl>
           </div>
@@ -1854,6 +1853,7 @@ $('fd').onsubmit=async e=>{
       e.addEventListener('keydown',function(k){if(k.key==='Enter'){k.preventDefault();e.blur()}});
       e.addEventListener('blur',function(){
         var t=e.textContent.trim();
+        if(e.tagName==='SMALL'||/Monter\s*Descendre/i.test(t)){e.textContent=connus[i];return}
         if(t===connus[i].trim())return;
         var par=window.auteur?window.auteur():'';
         if(!par){e.textContent=connus[i];return}
@@ -1863,7 +1863,8 @@ $('fd').onsubmit=async e=>{
     db.collection('menu').onSnapshot(function(s){
       s.docs.forEach(function(d){
         var x=d.data(),i=d.id.charAt(0)==='t'?Number(d.id.slice(1)):-1,e=textes[i],t=x.texte;
-        if(e&&typeof t==='string'&&document.activeElement!==e){e.textContent=t;connus[i]=t;var attribution=e.nextElementSibling;if(attribution&&attribution.classList.contains('propose'))attribution.textContent=x.par&&t.trim()!==initiaux[i]?'proposé par '+x.par:''}
+        if(e&&(e.tagName==='SMALL'||/Monter\s*Descendre/i.test(String(t))))return;
+        if(e&&typeof t==='string'&&document.activeElement!==e){e.textContent=t;connus[i]=t;var attribution=e.nextElementSibling;if(attribution&&attribution.classList.contains('ligne-outils'))attribution=attribution.nextElementSibling;if(attribution&&attribution.classList.contains('propose'))attribution.textContent=x.par&&t.trim()!==initiaux[i]?'proposé par '+x.par:''}
       });
     },function(){etat.textContent='Impossible de charger les modifications du menu. Rechargez la page.'});
   });
@@ -1908,7 +1909,6 @@ $('fd').onsubmit=async e=>{
   };
   window.noter=function(quoi){
     if(base)base.doc('journal/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set({qui:nomActuel()||'Quelqu’un',quoi:quoi,cree:Date.now()}).catch(function(){});
-    if(window.showToastNotification)window.showToastNotification('✨ '+(nomActuel()||'Quelqu’un')+' '+quoi);
   };
   if(window.claude)window.claude.use('db').then(function(db){
     if(!db)return;
@@ -3254,6 +3254,68 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 #recettes .recipe .toast-edit-actions{justify-content:center;padding:.2rem 1.1rem .4rem;gap:.5rem}
 #recettes .recipe .toast-edit-actions .toast-action{font-size:.74rem;padding:.25rem .7rem;opacity:.8}
 #recettes .recipe details{margin:0 1.1rem 1rem;border-top:1px dashed var(--line);padding-top:.4rem}
+</style>
+
+<script>
+(function(){
+  /* Modifier / supprimer un plat directement en bout de ligne, comme dans les courses */
+  var db=null;
+  function alerte(t){var s=document.getElementById('signature');if(s)s.textContent=t}
+  function creer(row){
+    if(row.dataset.ligneOutils)return;
+    var dd=row.querySelector(':scope > dd'),sp=dd&&dd.querySelector(':scope > span');
+    var dt=row.querySelector(':scope > dt');
+    if(!dd||!sp||!row.dataset.menuRowId)return;
+    if(dt&&/apéritif/i.test(dt.textContent))return;
+    row.dataset.ligneOutils='1';
+    var id=row.dataset.menuRowId,base=id.indexOf('base-')===0;
+    var mod=document.createElement('button'),ret=document.createElement('button');
+    mod.type=ret.type='button';mod.className=ret.className='ligne-btn';mod.textContent='✎';ret.textContent='✕';
+    mod.setAttribute('aria-label','Modifier ce plat');ret.setAttribute('aria-label','Supprimer ce plat');
+    var zone=document.createElement('span');zone.className='ligne-outils';zone.append(mod,ret);
+    sp.classList.add('ligne-titre');sp.after(zone);
+    mod.onclick=function(){
+      var ancien=dd.querySelector(':scope > form.ligne-edit');if(ancien){ancien.querySelector('button[type=button]').click();return}
+      var f=document.createElement('form'),i=document.createElement('input'),ok=document.createElement('button'),an=document.createElement('button');
+      f.className='ligne-edit';i.type='text';i.maxLength=140;i.required=true;i.value=sp.textContent.trim();i.setAttribute('aria-label','Modifier le plat');
+      ok.type='submit';ok.textContent='✓';ok.setAttribute('aria-label','Enregistrer');an.type='button';an.textContent='✕';an.setAttribute('aria-label','Annuler');
+      var rendre=function(){f.remove();sp.hidden=false;zone.hidden=false};an.onclick=rendre;
+      f.append(i,ok,an);sp.after(f);sp.hidden=true;zone.hidden=true;i.focus();i.select();
+      f.onsubmit=function(e){
+        e.preventDefault();var v=i.value.trim(),par=window.auteur?window.auteur():'';if(!par||!v)return;
+        if(v===sp.textContent.trim()){rendre();return}
+        if(base){sp.textContent=v;sp.dispatchEvent(new Event('blur'));rendre()}
+        else if(db){db.doc('menu/'+id).set({texte:v,par:par},{merge:true}).then(function(){sp.textContent=v;rendre();window.noter&&window.noter('a modifié le menu : '+v)},function(){alerte('Impossible d’enregistrer. Vérifiez votre connexion.')})}
+        else alerte('Le partage n’est pas disponible.');
+      };
+    };
+    ret.onclick=function(){
+      if(!ret.dataset.sur){ret.dataset.sur=1;ret.textContent='Sûr ?';ret.classList.add('danger');setTimeout(function(){delete ret.dataset.sur;ret.textContent='✕';ret.classList.remove('danger')},4000);return}
+      var par=window.auteur?window.auteur():'';if(!par)return;
+      var cible=base?'menu/menuitem-base-'+row.dataset.menuBase:'menu/'+id,nom=sp.textContent.trim();
+      if(!db){alerte('Le partage n’est pas disponible.');return}
+      db.doc(cible).set({supprime:true,par:par},{merge:true}).then(function(){window.noter&&window.noter('a supprimé du menu : '+nom)},function(){alerte('Impossible de supprimer. Réessayez.')});
+    };
+  }
+  function nettoyer(){document.querySelectorAll('#menu .propose,#menu .position-author,#menu .par').forEach(function(s){if(/Monter\s*Descendre|Descendre\s*Supprimer/i.test(s.textContent))s.textContent=''})}
+  function tout(){nettoyer();document.querySelectorAll('#menu dl.courses > div[data-menu-row-id]').forEach(creer)}
+  if(window.claude)window.claude.use('db').then(function(d){db=d});
+  tout();
+  var m=document.getElementById('menu');
+  if(m&&window.MutationObserver)new MutationObserver(tout).observe(m,{childList:true,subtree:true});
+  setTimeout(tout,400);
+})();
+</script>
+<style>
+.courses dd{position:relative}
+.courses dd>span.ligne-titre{padding-right:4.9rem;box-sizing:border-box}
+.courses dd>span.ligne-outils{position:absolute;top:-.1rem;right:0;display:inline-flex;gap:.3rem;margin:0;flex:0 0 auto!important;white-space:nowrap}
+.ligne-btn{min-width:1.9rem;height:1.9rem;padding:0 .5rem;border-radius:2rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:.8rem;cursor:pointer}
+.ligne-btn.danger{border-color:var(--red);color:var(--red);font-weight:700}
+.ligne-edit{display:flex;flex-wrap:nowrap;align-items:center;gap:.35rem;margin:0 0 .3rem}
+.ligne-edit input{flex:1 1 auto;min-width:0;width:100%;padding:.5rem .7rem;border:1px solid var(--line);border-radius:.7rem;font:inherit;background:var(--paper);color:var(--ink)}
+.ligne-edit button{flex:0 0 auto;min-width:2.3rem;height:2.3rem;padding:0 .6rem;border:0;border-radius:2rem;font-weight:700;cursor:pointer;background:var(--or);color:#2a1d02}
+.ligne-edit button[type=button]{background:var(--soft);color:var(--ink)}
 </style>
 
 </body></html>
