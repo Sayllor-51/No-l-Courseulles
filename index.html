@@ -3162,7 +3162,19 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
     li.appendChild(bloc(l.id,l.ids,false,false));
     return li;
   }
+  var apStat=[['bo-24',2],['bo-25',4]];
   function apRendre(){
+    apStat.forEach(function(b){
+      var m=document.querySelectorAll('#menu .meal')[b[1]],ing=m&&m.querySelector('details.ing[data-key="'+b[0]+'"]');
+      if(!ing)return;
+      var x={key:'aplig-'+b[0]+'-all',ing:ing};
+      var cur=x.ing.parentNode.querySelector('.ap-statut');
+      if(cur&&cur.contains(document.activeElement)&&document.activeElement.type==='text')return;
+      var li=apLigne({key:x.key},{id:x.key,texte:'Apéritif',ids:[],o:apDocs[x.key]||{}});
+      var haut=li.querySelector('.ap-haut');haut.querySelectorAll('.ap-texte,.ap-btn').forEach(function(n){n.remove()});
+      var w=el('div','ap-statut');w.appendChild(haut);
+      if(cur)cur.replaceWith(w);else x.ing.parentNode.insertBefore(w,x.ing);
+    });
     apListes.forEach(function(x){
       if(x.dd.contains(document.activeElement)&&document.activeElement.type==='text'&&document.activeElement.value!=='')return;
       var g=x.g,key='aplig-'+g.key+'-all';
@@ -3386,6 +3398,10 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 
 .ap-ligne{border-bottom:0;margin:0;padding:0}
 .ap-haut{min-height:0}
+
+#menu .courses dd.ap-liste{display:block!important;width:100%}
+.ap-statut{margin:.5rem 0}
+.ap-statut .ap-haut{display:flex;flex-wrap:wrap;gap:.4rem .5rem}
 </style>
 
 </body></html>
