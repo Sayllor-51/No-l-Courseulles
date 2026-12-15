@@ -665,7 +665,7 @@ footer{font-family:var(--titre);color:var(--airelle);font-size:1.1rem}
             <div class="when label"><svg class="ico"><use href="#lune"/></svg>Soir</div>
             <h3>Le soir des restes</h3>
             <dl class="courses">
-              <div><dt class="label">À table</dt><dd>Les restes du déjeuner de Noël et du réveillon<small>Dinde, marrons, haricots, galantine, bouillon, fromages assortis et parts de bûche.</small></dd></div>
+              <div><dt class="label">À table</dt><dd>Les restes du déjeuner de Noël et du réveillon<small>Dinde, marrons, haricots, fromages assortis et parts de bûche.</small></dd></div>
             </dl>
           </div>
         </article>
@@ -1897,7 +1897,7 @@ $('fd').onsubmit=async e=>{
       e.addEventListener('keydown',function(k){if(k.key==='Enter'){k.preventDefault();e.blur()}});
       e.addEventListener('blur',function(){
         var t=e.textContent.trim();
-        if(e.tagName==='SMALL'||/Monter\s*Descendre/i.test(t)){e.textContent=connus[i];return}
+        if((e.tagName==='SMALL'&&e.classList.contains('propose'))||/Monter\s*Descendre/i.test(t)){e.textContent=connus[i];return}
         if(t===connus[i].trim())return;
         var par=window.auteur?window.auteur():'';
         if(!par){e.textContent=connus[i];return}
@@ -1907,7 +1907,7 @@ $('fd').onsubmit=async e=>{
     db.collection('menu').onSnapshot(function(s){
       s.docs.forEach(function(d){
         var x=d.data(),i=d.id.charAt(0)==='t'?Number(d.id.slice(1)):-1,e=textes[i],t=x.texte;
-        if(e&&(e.tagName==='SMALL'||/Monter\s*Descendre/i.test(String(t))||(e.closest&&e.closest('.day>header, .when'))))return;
+        if(e&&((e.tagName==='SMALL'&&e.classList.contains('propose'))||/Monter\s*Descendre/i.test(String(t))||(e.closest&&e.closest('.day>header, .when'))))return;
         if(e&&typeof t==='string'&&document.activeElement!==e){e.textContent=t;connus[i]=t;var attribution=e.nextElementSibling;if(attribution&&attribution.classList.contains('ligne-outils'))attribution=attribution.nextElementSibling;if(attribution&&attribution.classList.contains('propose'))attribution.textContent=x.par&&t.trim()!==initiaux[i]?'proposé par '+x.par:''}
       });
     },function(){etat.textContent='Impossible de charger les modifications du menu. Rechargez la page.'});
