@@ -3165,13 +3165,10 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
   function apRendre(){
     apListes.forEach(function(x){
       if(x.dd.contains(document.activeElement)&&document.activeElement.type==='text'&&document.activeElement.value!=='')return;
-      var g=x.g,f=el('form','ap-ajout'),i=el('input'),b=el('button',null,'+ Ajouter un apéro');
-      i.type='text';i.maxLength=120;i.required=true;i.placeholder='Ajouter un apéro (une ligne par produit)';i.setAttribute('aria-label','Ajouter un apéro');b.type='submit';f.append(i,b);
-      f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(!v)return;var id='aplig-'+g.key+'-x'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);if(apEcrire(id,{texte:v,ordre:Date.now()%1e9+1000},'a ajouté à l’apéro : '+v))i.value=''};
-      var ls=apLignes(g),rl=el('details','ap-rouleau'),sm=el('summary',null,ls.length+(ls.length>1?' produits':' produit')),cor=el('div','ap-corps'),k='roul-'+g.key;
-      cor.append.apply(cor,ls.map(function(l){return apLigne(g,l)}).concat([f]));
-      rl.append(sm,cor);rl.open=(k in apOuverts)?!!apOuverts[k]:false;rl.addEventListener('toggle',function(){apOuverts[k]=rl.open});
-      x.dd.replaceChildren(rl);
+      var g=x.g,key='aplig-'+g.key+'-all';
+      var li=apLigne(g,{id:key,texte:'Apéro',ids:g.items.map(function(it){return it[1]}),o:apDocs[key]||{}});
+      li.querySelectorAll('.ap-texte,.ap-btn').forEach(function(n){n.remove()});
+      x.dd.replaceChildren(li);
     });
   }
   /* boissons sous « Dans les verres : … » */
@@ -3371,6 +3368,24 @@ var okBtn=document.createElement('button');okBtn.type='button';okBtn.textContent
 .ligne-edit input{flex:1 1 auto;min-width:0;width:100%;padding:.5rem .7rem;border:1px solid var(--line);border-radius:.7rem;font:inherit;background:var(--paper);color:var(--ink)}
 .ligne-edit button{flex:0 0 auto;min-width:2.3rem;height:2.3rem;padding:0 .6rem;border:0;border-radius:2rem;font-weight:700;cursor:pointer;background:var(--or);color:#2a1d02}
 .ligne-edit button[type=button]{background:var(--soft);color:var(--ink)}
+
+/* apéro : même présentation que les autres plats */
+.ap-rouleau{display:block;width:100%;box-sizing:border-box}
+.ap-liste{display:block;width:100%}
+.ap-corps{margin-top:.6rem}
+.ap-ligne{margin:0 0 .6rem;padding:0 0 .6rem;border-bottom:1px solid var(--line)}
+.ap-ligne:last-of-type{border-bottom:0}
+.ap-haut{position:relative}
+.ap-texte{padding-right:4.8rem;font-weight:600}
+.ap-haut>.ap-btn{position:absolute;top:-.1rem;width:auto;min-width:1.9rem;height:1.9rem;padding:0 .5rem;border-radius:2rem;background:var(--paper);font-size:.8rem}
+.ap-haut>.ap-btn:last-child{right:0}
+.ap-haut>.ap-btn:nth-last-child(2){right:2.4rem}
+.ap-haut>.ap-btn:nth-last-child(2):has(+ .ap-btn[style*='red']){right:4.6rem}
+.ap-ligne .ing{width:100%;max-width:100%}
+.ap-ligne .ing>summary{width:100%;box-sizing:border-box}
+
+.ap-ligne{border-bottom:0;margin:0;padding:0}
+.ap-haut{min-height:0}
 </style>
 
 </body></html>
